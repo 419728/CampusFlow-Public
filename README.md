@@ -71,15 +71,6 @@ cd CampusFlow-Public
 
 ---
 
-## 公開版說明（V1.0.0）
-
-* 包名重置為 `com.aistudio.campusflow_public.kxvp`，版本號重置為 `V1.0.0`（`versionCode = 1`）。
-* 全面移除 GitHub Token 驗證與輸入流程，改為直連公開儲存庫。
-* 移除四校原始校徽點陣圖，改為原創通用幾何向量徽章。
-* 清除開發階段偵錯附件並補齊 GPL-2.0-only 開源授權與治理文件。
-
----
-
 ## 開源授權與致謝
 
 本專案以 **GNU General Public License v2.0 only（`GPL-2.0-only`）** 授權條款釋出，版權所有 `Copyright (C) 2026 419728`。完整授權條款請參閱 [`LICENSE`](LICENSE)，版權與改寫聲明請參閱 [`NOTICE`](NOTICE)，第三方套件與字型授權清單請參閱 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
