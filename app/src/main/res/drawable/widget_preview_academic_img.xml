@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="120dp"
+    android:viewportWidth="280"
+    android:viewportHeight="120">
+    <!-- Outer card surface -->
+    <path
+        android:fillColor="#FFFDFEFF"
+        android:strokeColor="#FFE2E8F0"
+        android:strokeWidth="1.5"
+        android:pathData="M18,2h244a16,16 0 0 1 16,16v84a16,16 0 0 1 -16,16h-244a16,16 0 0 1 -16,-16v-84a16,16 0 0 1 16,-16z" />
+    <!-- Header title -->
+    <path
+        android:fillColor="#FF1A365D"
+        android:pathData="M16,14h70a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-70a4,4 0 0 1 -4,-4v-2a4,4 0 0 1 4,-4z" />
+    <!-- Refresh icon -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M254,11a8,8 0 1 0 0,16a8,8 0 1 0 0,-16z" />
+    <!-- Score card -->
+    <path
+        android:fillColor="#FFF0F4FA"
+        android:pathData="M22,34h236a10,10 0 0 1 10,10v14a10,10 0 0 1 -10,10h-236a10,10 0 0 1 -10,-10v-14a10,10 0 0 1 10,-10z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M24,42h84a3,3 0 0 1 0,6h-84a3,3 0 0 1 0,-6z" />
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M24,54h64a2,2 0 0 1 0,4h-64a2,2 0 0 1 0,-4z" />
+    <!-- Average pill -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M214,41h36a8,8 0 0 1 8,8v4a8,8 0 0 1 -8,8h-36a8,8 0 0 1 -8,-8v-4a8,8 0 0 1 8,-8z" />
+    <path
+        android:fillColor="#FF1A365D"
+        android:pathData="M220,48h24a3,3 0 0 1 0,6h-24a3,3 0 0 1 0,-6z" />
+    <!-- Section header -->
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M14,75h64a2,2 0 0 1 0,4h-64a2,2 0 0 1 0,-4z" />
+    <!-- Calendar row 1 -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M16,84h28a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-28a4,4 0 0 1 -4,-4v-2a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M58,86h104a2.5,2.5 0 0 1 0,5h-104a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M222,87h42a2,2 0 0 1 0,4h-42a2,2 0 0 1 0,-4z" />
+    <!-- Calendar row 2 -->
+    <path
+        android:fillColor="#FFFEF3C7"
+        android:pathData="M16,100h28a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-28a4,4 0 0 1 -4,-4v-2a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M58,102h124a2.5,2.5 0 0 1 0,5h-124a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#FFD97706"
+        android:pathData="M228,103h36a2,2 0 0 1 0,4h-36a2,2 0 0 1 0,-4z" />
+</vector>

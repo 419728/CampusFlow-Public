@@ -1,0 +1,44 @@
+CampusFlow-Public
+Copyright (C) 2026 419728
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; version 2 of the License only
+(SPDX-License-Identifier: GPL-2.0-only).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License version 2 (LICENSE) for more details.
+
+------------------------------------------------------------------------
+Upstream Attribution & Derived Portions
+------------------------------------------------------------------------
+
+Portions of the school information system API integration logic in
+`app/src/main/java/com/example/data/remote/JuYaoApiService.kt` are
+adapted from and/or reference endpoint structures and response parsing
+conventions from:
+
+  TNFSH-Scoreboard
+  Repository: https://github.com/tobiichi3227/TNFSH-Scoreboard
+  License: GNU General Public License v2.0 (GPL-2.0)
+
+Specifically referenced conventions include:
+  - Login endpoint structure (`/Login.action?schNo=<schoolCode>`)
+  - Captcha response JSON field convention (`src`)
+  - Student index page endpoint (`/Index.action`) and `userInfo` extraction
+
+All adapted portions were rewritten in Kotlin/OkHttp for Android and
+remain licensed under GPL-2.0-only in compliance with the upstream license.
+
+------------------------------------------------------------------------
+Non-Affiliation & Trademark Notice
+------------------------------------------------------------------------
+
+CampusFlow-Public is an unofficial, independent open-source project and
+is NOT affiliated with, endorsed by, or officially connected to any
+school, educational bureau, or school information system vendor. All
+school names mentioned in the application are used solely for
+identification purposes; all official school crests and logos have been
+removed and replaced with original generic geometric vector icons.

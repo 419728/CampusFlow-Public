@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#FF131B2E</color>
+    <color name="widget_surface_variant">#FF1E293B</color>
+    <color name="widget_primary">#FF93C5FD</color>
+    <color name="widget_primary_container">#FF1E3A5F</color>
+    <color name="widget_accent">#FFFBBF24</color>
+    <color name="widget_accent_container">#FF452A0B</color>
+    <color name="widget_text_primary">#FFF8FAFC</color>
+    <color name="widget_text_secondary">#FF94A3B8</color>
+    <color name="widget_divider">#FF334155</color>
+    <color name="widget_badge_pass_bg">#FF064E3B</color>
+    <color name="widget_badge_pass_text">#FF6EE7B7</color>
+</resources>

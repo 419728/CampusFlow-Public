@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="apk_updates"
+        path="updates/" />
+    <cache-path
+        name="report_exports"
+        path="report_exports/" />
+    <cache-path
+        name="source_archives"
+        path="source_archives/" />
+</paths>

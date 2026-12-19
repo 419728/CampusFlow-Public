@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Original generic geometric emblem (GPL-2.0-only) - Mountain Ridge & Sun -->
+    <path
+        android:fillColor="#ECFDF5"
+        android:pathData="M48,6 A42,42 0 1,1 47.99,6 Z" />
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M48,14 A34,34 0 1,1 47.99,14 Z" />
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M48,18 A30,30 0 1,1 47.99,18 Z" />
+    <!-- Rising sun circle -->
+    <path
+        android:fillColor="#FCD34D"
+        android:pathData="M48,26 A9,9 0 1,1 47.99,26 Z" />
+    <!-- Back mountain peak -->
+    <path
+        android:fillColor="#DCFCE7"
+        android:pathData="M24,62 L41,39 L56,62 Z" />
+    <!-- Front mountain peak -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,62 L57,36 L72,62 Z" />
+    <!-- Base terrace -->
+    <path
+        android:fillColor="#86EFAC"
+        android:pathData="M29,65 H67 V68.5 H29 Z" />
+</vector>

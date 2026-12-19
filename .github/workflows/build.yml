@@ -1,0 +1,295 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (optional; defaults to V<versionName> from app/build.gradle.kts)'
+        required: false
+        type: string
+        default: ''
+      prerelease:
+        description: 'Mark newly created draft as a pre-release'
+        required: false
+        type: boolean
+        default: false
+
+  push:
+    branches: [ main, master ]
+    tags: [ 'V*', 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # 1. 取得專案原始碼
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. 設定 Java
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 3. 設定 Android SDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      # 4. 安裝 Android SDK
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "platform-tools"
+
+      # 5. 設定 Gradle
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      # 6. 還原自己的 JKS / PKCS12 金鑰（自動相容任意自訂 KEY_ALIAS，不更動 AI Studio signingConfigs）
+      - name: Restore Signing Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing required signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD)."
+            exit 1
+          fi
+
+          KEYSTORE_FILE="$RUNNER_TEMP/signing/my-upload-key.jks"
+          mkdir -p "$RUNNER_TEMP/signing"
+
+          # 濾除可能因複製貼上產生的換行與空白後解碼
+          printf '%s' "$KEYSTORE_BASE64" \
+            | tr -d '\r\n ' \
+            | base64 --decode \
+            > "$KEYSTORE_FILE"
+
+          test -s "$KEYSTORE_FILE"
+
+          # app/build.gradle.kts 為了維持 AI Studio 相容性固定讀取別名 "upload"
+          # 若使用者設定的自訂 KEY_ALIAS 不是 "upload"，僅針對此暫存副本重新命名別名（不改變私鑰與憑證指紋）
+          if [ -n "$KEY_ALIAS" ] && [ "$KEY_ALIAS" != "upload" ]; then
+            keytool -list \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -alias "$KEY_ALIAS" > /dev/null
+
+            keytool -changealias \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -alias "$KEY_ALIAS" \
+              -destalias "upload" \
+              -keypass "$KEY_PASSWORD"
+          fi
+
+          # 確認 "upload" 別名可正常讀取
+          keytool -list \
+            -keystore "$KEYSTORE_FILE" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "upload" > /dev/null
+
+      # 7. 編譯 Release APK（已啟用 R8 程式碼壓縮、資源瘦身與 PNG 壓縮）
+      - name: Build Release APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/signing/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -f "./gradlew" ] && \
+             [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x gradlew
+            ./gradlew --no-daemon assembleRelease
+          else
+            gradle --no-daemon assembleRelease
+          fi
+
+      # 8. 驗證 APK 簽章並輸出體積組成摘要
+      - name: Verify APK Signature and Size
+        run: |
+          set -euo pipefail
+
+          APK=$(find app/build/outputs/apk/release \
+            -name "*.apk" -print -quit)
+
+          test -n "$APK"
+
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" \
+            verify --verbose --print-certs "$APK"
+
+          echo "=== Release APK Size ==="
+          ls -lh "$APK"
+
+          echo "=== APK Size Breakdown (Compressed) ==="
+          python3 - "$APK" <<'EOF'
+          import sys, zipfile
+          from collections import defaultdict
+
+          apk_path = sys.argv[1]
+          buckets = defaultdict(int)
+          total = 0
+          with zipfile.ZipFile(apk_path, 'r') as zf:
+              for info in zf.infolist():
+                  name = info.filename
+                  size = info.compress_size
+                  total += size
+                  if name.endswith('.dex'):
+                      buckets['dex (bytecode)'] += size
+                  elif name.startswith('lib/'):
+                      abi = name.split('/')[1] if len(name.split('/')) > 2 else 'other'
+                      buckets[f'lib/{abi}'] += size
+                  elif name.startswith('res/'):
+                      buckets['res/'] += size
+                  elif name == 'resources.arsc':
+                      buckets['resources.arsc'] += size
+                  elif name.startswith('assets/'):
+                      buckets['assets/'] += size
+                  else:
+                      buckets['other (meta/manifest)'] += size
+
+          for key, size in sorted(buckets.items(), key=lambda x: -x[1]):
+              print(f"  {key:<24} {size / (1024 * 1024):6.2f} MB")
+          print(f"  {'TOTAL (entries)':<24} {total / (1024 * 1024):6.2f} MB")
+          EOF
+
+      # 9. 準備 Release 資產檔名與 SHA-256 校驗檔
+      - name: Prepare Release Assets
+        id: release_meta
+        env:
+          INPUT_TAG_NAME: ${{ inputs.tag_name }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          RAW_APK=$(find app/build/outputs/apk/release -name "*.apk" -print -quit)
+          test -n "$RAW_APK"
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            RELEASE_TAG="$REF_NAME"
+          elif [ -n "${INPUT_TAG_NAME:-}" ]; then
+            RELEASE_TAG="$INPUT_TAG_NAME"
+          else
+            VERSION_NAME=$(python3 - <<'PY'
+          import re
+          text = open("app/build.gradle.kts", encoding="utf-8").read()
+          m = re.search(r'versionName\s*=\s*"([^"]+)"', text)
+          if not m:
+              raise SystemExit("versionName not found in app/build.gradle.kts")
+          print(m.group(1).strip())
+          PY
+            )
+            RELEASE_TAG="V${VERSION_NAME#V}"
+          fi
+
+          # 僅允許安全的標籤字元，避免檔名或命令異常
+          SAFE_TAG=$(printf '%s' "$RELEASE_TAG" | tr -cd 'A-Za-z0-9._+-')
+          if [ -z "$SAFE_TAG" ] || [ "$SAFE_TAG" != "$RELEASE_TAG" ]; then
+            echo "::error::Invalid release tag name: $RELEASE_TAG"
+            exit 1
+          fi
+
+          IS_PRERELEASE="false"
+          if [ "${INPUT_PRERELEASE:-false}" = "true" ] || [[ "$RELEASE_TAG" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          rm -rf release-assets
+          mkdir -p release-assets
+
+          APK_NAME="CampusFlow-Public-${SAFE_TAG}.apk"
+          SHA_NAME="${APK_NAME}.sha256"
+
+          cp "$RAW_APK" "release-assets/${APK_NAME}"
+          (cd release-assets && sha256sum "$APK_NAME" > "$SHA_NAME")
+
+          echo "=== Prepared Release Assets ==="
+          ls -lh release-assets/
+          cat "release-assets/${SHA_NAME}"
+
+          {
+            echo "tag=${RELEASE_TAG}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+            echo "apk_asset=release-assets/${APK_NAME}"
+            echo "sha_asset=release-assets/${SHA_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
+      # 10. 自動建立或更新 GitHub Draft Release（已發布的 Release 不會覆蓋）
+      - name: Create or Update Draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release_meta.outputs.tag }}
+          IS_PRERELEASE: ${{ steps.release_meta.outputs.is_prerelease }}
+          APK_ASSET: ${{ steps.release_meta.outputs.apk_asset }}
+          SHA_ASSET: ${{ steps.release_meta.outputs.sha_asset }}
+          REF_TYPE: ${{ github.ref_type }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          if EXISTING_STATE=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' 2>/dev/null); then
+            if [ "$EXISTING_STATE" = "false" ]; then
+              echo "::notice::Release ${RELEASE_TAG} is already published; skipping draft overwrite."
+              exit 0
+            fi
+
+            echo "Draft release ${RELEASE_TAG} already exists; updating APK and checksum assets (preserving release notes)."
+            gh release upload "$RELEASE_TAG" "$APK_ASSET" "$SHA_ASSET" --clobber
+          else
+            CREATE_ARGS=(
+              --draft
+              --generate-notes
+              --title "CampusFlow-Public ${RELEASE_TAG}"
+            )
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              CREATE_ARGS+=(--prerelease)
+            fi
+            if [ "$REF_TYPE" != "tag" ]; then
+              CREATE_ARGS+=(--target "$TARGET_SHA")
+            fi
+
+            echo "Creating draft release ${RELEASE_TAG}..."
+            gh release create "$RELEASE_TAG" "$APK_ASSET" "$SHA_ASSET" "${CREATE_ARGS[@]}"
+          fi
+
+      # 11. 上傳 Release APK Artifact
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      # 12. 上傳 R8 mapping 檔（供日後排查閃退堆疊還原使用）
+      - name: Upload R8 Mapping Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # 13. 清理暫存簽章金鑰
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"

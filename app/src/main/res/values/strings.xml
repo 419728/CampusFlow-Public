@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">學伴 CampusFlow</string>
+    <string name="widget_timetable_desc">今日課表速覽：依據目前時間即時顯示「目前課程」與「下一節課程」</string>
+    <string name="widget_todo_desc">待辦清單：即時檢視並勾選作業、考試與報告事項</string>
+    <string name="widget_academic_calendar_desc">近期成績與行事曆：掌握最新段考平均、名次與即將到來的學校日程</string>
+    <string name="update_title">應用程式更新</string>
+</resources>

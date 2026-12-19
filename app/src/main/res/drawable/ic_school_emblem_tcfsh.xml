@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Original generic geometric emblem (GPL-2.0-only) - Academic Shield & Columns -->
+    <path
+        android:fillColor="#EBF2FA"
+        android:pathData="M48,6 A42,42 0 1,1 47.99,6 Z" />
+    <path
+        android:fillColor="#1A365D"
+        android:pathData="M48,14 L74,24 L74,47 C74,63 62,75 48,82 C34,75 22,63 22,47 L22,24 Z" />
+    <path
+        android:fillColor="#2B6CB0"
+        android:pathData="M48,18 L70,26.5 L70,46.5 C70,60 60,70.5 48,77 C36,70.5 26,60 26,46.5 L26,26.5 Z" />
+    <!-- Classic portico triangle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,27 L64,37 L32,37 Z" />
+    <!-- Gold diamond star -->
+    <path
+        android:fillColor="#F6AD55"
+        android:pathData="M48,29 L51,33 L48,37 L45,33 Z" />
+    <!-- Three clean columns -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,40 H40 V58 H35 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45.5,40 H50.5 V58 H45.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,40 H61 V58 H56 Z" />
+    <!-- Base steps -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M32,60 H64 V64 H32 Z" />
+    <path
+        android:fillColor="#F6AD55"
+        android:pathData="M38,67 H58 V70 H38 Z" />
+</vector>

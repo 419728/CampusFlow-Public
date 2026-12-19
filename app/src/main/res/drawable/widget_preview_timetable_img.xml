@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="120dp"
+    android:viewportWidth="280"
+    android:viewportHeight="120">
+    <!-- Outer card surface -->
+    <path
+        android:fillColor="#FFFDFEFF"
+        android:strokeColor="#FFE2E8F0"
+        android:strokeWidth="1.5"
+        android:pathData="M18,2h244a16,16 0 0 1 16,16v84a16,16 0 0 1 -16,16h-244a16,16 0 0 1 -16,-16v-84a16,16 0 0 1 16,-16z" />
+    <!-- Header title bar -->
+    <path
+        android:fillColor="#FF1A365D"
+        android:pathData="M16,15h64a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-64a4,4 0 0 1 -4,-4v-2a4,4 0 0 1 4,-4z" />
+    <!-- Subtitle pill -->
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M92,17h48a3,3 0 0 1 3,3v0a3,3 0 0 1 -3,3h-48a3,3 0 0 1 -3,-3v0a3,3 0 0 1 3,-3z" />
+    <!-- Refresh icon circle -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M254,12a8,8 0 1 0 0,16a8,8 0 1 0 0,-16z" />
+    <!-- Left Card: Current Class -->
+    <path
+        android:fillColor="#FFF0F4FA"
+        android:pathData="M22,38h104a10,10 0 0 1 10,10v50a10,10 0 0 1 -10,10h-104a10,10 0 0 1 -10,-10v-50a10,10 0 0 1 10,-10z" />
+    <!-- Amber badge -->
+    <path
+        android:fillColor="#FFFEF3C7"
+        android:pathData="M24,48h30a5,5 0 0 1 5,5v2a5,5 0 0 1 -5,5h-30a5,5 0 0 1 -5,-5v-2a5,5 0 0 1 5,-5z" />
+    <path
+        android:fillColor="#FFD97706"
+        android:pathData="M26,52h26a2,2 0 0 1 0,4h-26a2,2 0 0 1 0,-4z" />
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M67,52h44a2,2 0 0 1 0,4h-44a2,2 0 0 1 0,-4z" />
+    <!-- Left Subject bar -->
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M22,70h68a4,4 0 0 1 4,4v3a4,4 0 0 1 -4,4h-68a4,4 0 0 1 -4,-4v-3a4,4 0 0 1 4,-4z" />
+    <!-- Left Detail bar -->
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M22,90h82a2.5,2.5 0 0 1 0,5h-82a2.5,2.5 0 0 1 0,-5z" />
+    <!-- Right Card: Next Class -->
+    <path
+        android:fillColor="#FFF0F4FA"
+        android:pathData="M154,38h104a10,10 0 0 1 10,10v50a10,10 0 0 1 -10,10h-104a10,10 0 0 1 -10,-10v-50a10,10 0 0 1 10,-10z" />
+    <!-- Blue badge -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M156,48h30a5,5 0 0 1 5,5v2a5,5 0 0 1 -5,5h-30a5,5 0 0 1 -5,-5v-2a5,5 0 0 1 5,-5z" />
+    <path
+        android:fillColor="#FF1A365D"
+        android:pathData="M158,52h26a2,2 0 0 1 0,4h-26a2,2 0 0 1 0,-4z" />
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M199,52h44a2,2 0 0 1 0,4h-44a2,2 0 0 1 0,-4z" />
+    <!-- Right Subject bar -->
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M154,70h62a4,4 0 0 1 4,4v3a4,4 0 0 1 -4,4h-62a4,4 0 0 1 -4,-4v-3a4,4 0 0 1 4,-4z" />
+    <!-- Right Detail bar -->
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M154,90h74a2.5,2.5 0 0 1 0,5h-74a2.5,2.5 0 0 1 0,-5z" />
+</vector>

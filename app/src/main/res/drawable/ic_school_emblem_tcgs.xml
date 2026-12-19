@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Original generic geometric emblem (GPL-2.0-only) - Arch & Open Book -->
+    <path
+        android:fillColor="#E6F4F1"
+        android:pathData="M48,6 A42,42 0 1,1 47.99,6 Z" />
+    <path
+        android:fillColor="#0F5C4D"
+        android:pathData="M48,14 L74,24 L74,47 C74,63 62,75 48,82 C34,75 22,63 22,47 L22,24 Z" />
+    <path
+        android:fillColor="#1E8A74"
+        android:pathData="M48,18 L70,26.5 L70,46.5 C70,60 60,70.5 48,77 C36,70.5 26,60 26,46.5 L26,26.5 Z" />
+    <!-- Leaf / diamond crest -->
+    <path
+        android:fillColor="#F6E05E"
+        android:pathData="M48,25 L54,35 L48,43 L42,35 Z" />
+    <!-- Open book -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,47 C38,44 44,45 48,49 L48,64 C44,60 38,59 32,62 Z" />
+    <path
+        android:fillColor="#E6FFFA"
+        android:pathData="M64,47 C58,44 52,45 48,49 L48,64 C52,60 58,59 64,62 Z" />
+    <!-- Accent bar -->
+    <path
+        android:fillColor="#F6E05E"
+        android:pathData="M37,67 H59 V70 H37 Z" />
+</vector>

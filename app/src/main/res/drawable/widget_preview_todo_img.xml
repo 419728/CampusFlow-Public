@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="120dp"
+    android:viewportWidth="280"
+    android:viewportHeight="120">
+    <!-- Outer card surface -->
+    <path
+        android:fillColor="#FFFDFEFF"
+        android:strokeColor="#FFE2E8F0"
+        android:strokeWidth="1.5"
+        android:pathData="M18,2h244a16,16 0 0 1 16,16v84a16,16 0 0 1 -16,16h-244a16,16 0 0 1 -16,-16v-84a16,16 0 0 1 16,-16z" />
+    <!-- Header title -->
+    <path
+        android:fillColor="#FF1A365D"
+        android:pathData="M16,14h52a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-52a4,4 0 0 1 -4,-4v-2a4,4 0 0 1 4,-4z" />
+    <!-- Count badge -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M82,13h24a6,6 0 0 1 6,6v0a6,6 0 0 1 -6,6h-24a6,6 0 0 1 -6,-6v0a6,6 0 0 1 6,-6z" />
+    <!-- Refresh icon -->
+    <path
+        android:fillColor="#FFE3ECFA"
+        android:pathData="M254,11a8,8 0 1 0 0,16a8,8 0 1 0 0,-16z" />
+    <!-- Row 1 -->
+    <path
+        android:fillColor="#FFF0F4FA"
+        android:pathData="M20,34h240a8,8 0 0 1 8,8v6a8,8 0 0 1 -8,8h-240a8,8 0 0 1 -8,-8v-6a8,8 0 0 1 8,-8z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF1A365D"
+        android:strokeWidth="1.8"
+        android:pathData="M24,40h8a2,2 0 0 1 2,2v6a2,2 0 0 1 -2,2h-8a2,2 0 0 1 -2,-2v-6a2,2 0 0 1 2,-2z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M45,40h116a2.5,2.5 0 0 1 0,5h-116a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M45,48h72a2,2 0 0 1 0,4h-72a2,2 0 0 1 0,-4z" />
+    <!-- Row 2 -->
+    <path
+        android:fillColor="#FFF0F4FA"
+        android:pathData="M20,60h240a8,8 0 0 1 8,8v6a8,8 0 0 1 -8,8h-240a8,8 0 0 1 -8,-8v-6a8,8 0 0 1 8,-8z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF1A365D"
+        android:strokeWidth="1.8"
+        android:pathData="M24,66h8a2,2 0 0 1 2,2v6a2,2 0 0 1 -2,2h-8a2,2 0 0 1 -2,-2v-6a2,2 0 0 1 2,-2z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M45,66h96a2.5,2.5 0 0 1 0,5h-96a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M45,74h58a2,2 0 0 1 0,4h-58a2,2 0 0 1 0,-4z" />
+    <!-- Row 3 -->
+    <path
+        android:fillColor="#FFF0F4FA"
+        android:pathData="M20,86h240a8,8 0 0 1 8,8v6a8,8 0 0 1 -8,8h-240a8,8 0 0 1 -8,-8v-6a8,8 0 0 1 8,-8z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF1A365D"
+        android:strokeWidth="1.8"
+        android:pathData="M24,92h8a2,2 0 0 1 2,2v6a2,2 0 0 1 -2,2h-8a2,2 0 0 1 -2,-2v-6a2,2 0 0 1 2,-2z" />
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M45,92h132a2.5,2.5 0 0 1 0,5h-132a2.5,2.5 0 0 1 0,-5z" />
+    <path
+        android:fillColor="#FF64748B"
+        android:pathData="M45,100h64a2,2 0 0 1 0,4h-64a2,2 0 0 1 0,-4z" />
+</vector>
