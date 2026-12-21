@@ -1,4 +1,4 @@
-# CampusFlow-Public（學伴 CampusFlow · Android）
+# 學伴 CampusFlow · Android
 
 > 以 **Kotlin** 與 **Jetpack Compose** 打造的原生 Android 校園生活與成績查詢工具，整合成績檢視、課表與行事曆、背景排程提醒、桌面小工具與校務系統同步。
 
