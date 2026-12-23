@@ -13,7 +13,7 @@
 這裡發布的所有版本僅經過基本驗證，可能仍存在未發現的問題。
 
 > [!WARNING]
-> 目前支援的學校中，僅「**臺中一中**」經過實際驗證能夠正常使用，其他學校選項可能會發生不可預期的錯誤。歡迎貢獻者在去識別化前提下協助測試回報。［目前的相容性］（https://github.com/419728/CampusFlow-Public/blob/main/Document/compatibility.md）
+> 目前支援的學校中，僅「**臺中一中**」經過實際驗證能夠正常使用，其他學校選項可能會發生不可預期的錯誤。歡迎貢獻者在去識別化前提下協助測試回報。[相容性清單](https://github.com/419728/CampusFlow-Public/blob/main/Document/compatibility.md)
 
 ---
 
@@ -59,15 +59,6 @@ cd CampusFlow-Public
 ./gradlew testDebugUnitTest
 ```
 
-### GitHub Actions 自動建置 Draft Release
-本專案已提供 `.github/workflows/build.yml` 自動建置流程。於儲存庫設定以下 4 個 Actions Secrets，並於 **Settings → Actions → General → Workflow permissions** 開啟 **Read and write permissions**：
-
-* `KEYSTORE_BASE64`：Release 簽章金鑰（`.jks` / `.pkcs12`）的 Base64 編碼
-* `KEYSTORE_PASSWORD`：Keystore 密碼
-* `KEY_ALIAS`：金鑰別名（工作流會自動映射至建置設定所需的別名）
-* `KEY_PASSWORD`：金鑰密碼
-
-推送至 `main`／`master`、推送 `V*`／`v*` 標籤或手動觸發後，工作流會自動編譯並驗證簽章 APK、產生 `.sha256` 校驗檔，並自動建立或更新對應版本的 **Draft Release（草稿）**（保留既有的更新說明文字，且不會覆蓋已正式發布的標籤）。確認與潤飾更新說明後，手動點擊 **Publish release** 即可發布給 App 內更新器使用。
 
 ---
 
