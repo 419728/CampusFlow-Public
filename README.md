@@ -1,86 +1,65 @@
 # 學伴 CampusFlow · Android
 
-> 以 **Kotlin** 與 **Jetpack Compose** 打造的原生 Android 校園生活與成績查詢工具，整合成績檢視、課表與行事曆、背景排程提醒、桌面小工具與校務系統同步。
+學伴是一款以 Kotlin 和 Jetpack Compose 開發的 Android 校園工具，協助學生在手機上查看校務資料、管理課表與行程，並收到提醒。
 
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](LICENSE)
+[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/Version-V1.0.0-informational)
 ![Android](https://img.shields.io/badge/Android-7.0%2B-green)
 
----
+## 你可以用學伴做什麼？
 
-## 注意
+- **查看成績**：查詢段考與學期成績、查看趨勢和排名，並匯出成績資料或通知單（PDF / CSV）。
+- **整理每天行程**：查看今日課表、瀏覽行事曆，或訂閱 iCal 行事曆；也可查看臺灣節日資訊。
+- **查看校務紀錄**：同步成績、獎懲與缺曠等資料，方便集中查閱。
+- **接收提醒**：在背景檢查成績更新，並提醒即將開始的課程或行事曆事件。
+- **使用桌面小工具**：不必開啟 App，也能快速查看今日課表、待辦事項、近期成績或行事曆。
 
-這裡發布的所有版本僅經過基本驗證，可能仍存在未發現的問題。
+## 使用前請留意
 
 > [!WARNING]
-> 目前支援的學校中，僅「**臺中一中**」經過實際驗證能夠正常使用，其他學校選項可能會發生不可預期的錯誤。歡迎貢獻者在去識別化前提下協助測試回報。[相容性清單](https://github.com/419728/CampusFlow-Public/blob/main/Document/compatibility.md)
+> 目前只有「**臺中一中**」經過實際測試；其他學校雖列於支援選項中，仍可能無法正常使用。若願意協助測試，請先移除所有個人資料再回報。可參閱[學校相容性清單](https://github.com/419728/CampusFlow-Public/blob/main/Document/compatibility.md)。
 
----
+- 需要 Android 7.0（API 24）或更新版本。
+- App 會將帳號與密碼加密保存在裝置上；請妥善保管帳號、密碼與裝置。
+- App 正常情況下只會讀取校務資料，不會修改校務紀錄。請遵守學校資訊系統規範，避免未經授權的存取或過度請求。
+- 顯示的資料可能因校務系統、網路或資料更新而延遲或有誤；請以學校官方公告及正式紀錄為準。
+- 這是個人開發的非官方工具，與學校、教育機關及校務系統供應商皆無隸屬、背書或合作關係。
 
-## 核心功能
+## 下載
 
-### 1. 成績查詢與分析
-* **多維度成績檢視**：支援段考成績與學期成績查詢，搭配科目詳情面板快速檢視單科細節。
-* **視覺化分析與匯出**：提供成績趨勢分析、組距分布檢視、單科排名分析與通知單匯出（PDF / CSV）功能。
+前往[版本發佈頁面（Releases）](https://github.com/419728/CampusFlow-Public/releases)下載 APK。
 
-### 2. 課表、行事曆與每日總覽
-* **今日總覽與課表**：集中呈現當日重點與完整課表，並可透過學術與行程樞紐頁快速切換。
-* **行事曆與節日整合**：支援 iCal 訂閱格式解析、背景自動同步與臺灣節日資訊。
+## 從原始碼建置
 
-### 3. 獎懲紀錄與校務系統串接
-* **校務資料同步**：存取並快取成績、課表、獎懲與缺曠紀錄等校園資料。
-* **登入與驗證輔助**：支援驗證碼 OCR 辨識輔助、Google 密碼管理員自動填入與生物辨識解鎖。
+先安裝 Git、Android Studio 與 Android SDK，再執行：
 
-### 4. 背景排程與通知提醒
-* **自動背景檢查與同步**：利用 WorkManager 定期檢查成績更新並同步訂閱行事曆。
-* **課程與行程提醒**：支援行事曆事件提醒與晨間課程提醒，並留存完整的連線稽核日誌。
-
-### 5. 桌面小工具
-* **主畫面快速查看**：內建**今日課表**、**待辦清單**與**近期成績與行事曆**三款桌面 Widget。
-
-### 6. 安全性、隱私與流量控制
-* **本機加密儲存**：帳號與密碼透過 Android Keystore AES-256 加密保存於裝置本機。
-* **公開無 Token 更新**：直接透過公開儲存庫 [`419728/CampusFlow-Public`](https://github.com/419728/CampusFlow-Public) 檢查新版本、同步使用說明與下載原始碼封存檔，無需任何 GitHub Token。
-* **連線範圍限制**：正常運作僅會連線至所選學校之校務系統、GitHub（檢查公開更新與說明）與使用者設定的 iCal 行事曆網址。
-
----
-
-## 下載與建置
-
-### 直接下載 APK
-請至本儲存庫的 **[Releases](https://github.com/419728/CampusFlow-Public/releases)** 分頁下載已簽章的 APK。
-> **最低系統需求**：Android 7.0（API 24）以上版本。
-
-### 本機建置
 ```bash
 git clone https://github.com/419728/CampusFlow-Public.git
 cd CampusFlow-Public
 ./gradlew assembleDebug
+```
+
+若要執行單元測試：
+
+```bash
 ./gradlew testDebugUnitTest
 ```
 
+## 隱私與網路連線
 
----
+帳號與密碼使用 Android Keystore 的 AES-256 加密後儲存在本機。App 會連線至你選擇的學校校務系統、GitHub（檢查公開版本與說明），以及你自行設定的 iCal 行事曆網址；App 會使用 WorkManager 在背景執行排程檢查與同步。
 
 ## 開源授權與致謝
 
-本專案以 **GNU General Public License v2.0 only（`GPL-2.0-only`）** 授權條款釋出，版權所有 `Copyright (C) 2026 419728`。完整授權條款請參閱 [`LICENSE`](LICENSE)，版權與改寫聲明請參閱 [`NOTICE`](NOTICE)，第三方套件與字型授權清單請參閱 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+本專案依 **GNU General Public License v2.0 only（`GPL-2.0-only`）** 授權。簡單來說，你可以使用、修改及再散布本專案，但散布時須遵守 GPL v2 的條款。本專案不提供任何明示或默示的擔保。授權全文請見 [`LICENSE`](LICENSE)；本專案採用 v2 only 的聲明及來源致謝請見 [`NOTICE`](NOTICE)。
 
-* 特別致謝 **[tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)**（`GPL-2.0`）：本專案之校務系統 API 串接模組（登入端點、驗證碼 `src` 欄位與首頁 `userInfo` 解析流程）參考並以 Kotlin/OkHttp 改寫自該專案。
-
----
+校務系統 API 串接部分參考並以 Kotlin / OkHttp 改寫自 [tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)，其授權為 GPL v2。第三方套件、字型與素材的授權資訊請見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 ## 貢獻與安全回報
 
-* 歡迎參閱 [`CONTRIBUTING.md`](CONTRIBUTING.md) 了解回報問題與提交 Pull Request 的方式。
-* 若發現安全性漏洞，請參閱 [`SECURITY.md`](SECURITY.md) 私下通報。
+- 回報問題或提交修改前，請閱讀[貢獻指南](CONTRIBUTING.md)，並避免提供學號、密碼、成績等個人資料。
+- 若發現安全漏洞，請依照 [`SECURITY.md`](Document/SECURITY.md) 的方式私下通報。
 
----
+## 使用聲明
 
-## 注意事項
-
-1. **非官方工具聲明**：本專案為個人開發與學習研究之校園資訊整合工具，**並非**任何學校或校務系統開發單位之官方應用程式，亦與相關校務系統供應商無任何隸屬、背書或合作關係。
-2. **資料正確性與即時性**：App 內顯示之成績、課表、操行紀錄、行事曆、節日資訊及各項統計分析，皆依賴校務系統回傳內容或本地資料解析。由於維護、網路狀態、資料格式變動或快取等因素，結果可能存在延遲或誤差，**所有資料均應以學校官方系統公告或教務／學務處正式紀錄為準**。
-3. **帳號與資訊安全**：請妥善保管個人帳號、密碼與裝置安全。正常情況下本 App 僅對校務系統執行讀取操作，不會修改任何校務紀錄。
-4. **使用規範與法律責任**：使用本工具時請遵守所屬學校之資訊系統使用規範、網路管理辦法及相關法令，切勿用於未經授權存取或高頻率請求造成伺服器負擔。
-5. **無擔保聲明（AS-IS）**：本軟體依 GPL-2.0 以「現狀（AS IS）」提供，不負任何明示或默示擔保責任。
+本軟體依 GPL-2.0-only 授權，以「現狀」（AS IS）提供，不負任何明示或默示擔保責任。使用本工具時，請遵守相關校務系統規範及法令。
