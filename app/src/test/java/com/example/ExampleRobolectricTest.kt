@@ -3028,4 +3028,52 @@ class ExampleRobolectricTest {
             org.junit.Assert.assertNotNull("Missing vector emblem for ${school.shortName}", drawable)
         }
     }
+
+    @Test
+    fun `test prerelease version comparison handles multi-digit numeric segments`() {
+        assertTrue(com.example.util.AppUpdateManager.compareVersions("V4.2.0-beta.10", "V4.2.0-beta.2") > 0)
+        assertTrue(com.example.util.AppUpdateManager.compareVersions("V4.2.0-beta.2", "V4.2.0-beta.10") < 0)
+        assertEquals(0, com.example.util.AppUpdateManager.compareVersions("V4.2.0-beta.10", "4.2.0-beta.10"))
+        assertTrue(com.example.util.AppUpdateManager.compareVersions("V4.2.0-rc.1", "V4.2.0-beta.10") > 0)
+        assertTrue(com.example.util.AppUpdateManager.compareVersions("V4.2.0", "V4.2.0-rc.1") > 0)
+    }
+
+    @Test
+    fun `test ICalParser unescape preserves escaped backslashes before n comma and semicolon`() {
+        val ics = """
+            BEGIN:VCALENDAR
+            BEGIN:VEVENT
+            UID:escape-test-1
+            DTSTART;VALUE=DATE:20261110
+            DTEND;VALUE=DATE:20261111
+            SUMMARY:Path\\nTest\, Item\; End
+            DESCRIPTION:Line1\nLine2\\NLiteral
+            END:VEVENT
+            END:VCALENDAR
+        """.trimIndent()
+        val events = ICalParser.parse(ics)
+        assertEquals(1, events.size)
+        assertEquals("Path\\nTest, Item; End", events[0].title)
+        assertEquals("Line1\nLine2\\NLiteral", events[0].description)
+    }
+
+    @Test
+    fun `test ScoreDistribution findBucketForScore handles boundary gaps and out-of-range scores`() {
+        val dist = ScoreDistribution()
+        assertEquals("t95", dist.findBucketForScore(100.0)?.key)
+        assertEquals("t95", dist.findBucketForScore(105.0)?.key)
+        assertEquals("t90", dist.findBucketForScore(94.995)?.key)
+        assertEquals("t85", dist.findBucketForScore(89.999)?.key)
+        assertEquals("t0", dist.findBucketForScore(0.0)?.key)
+        assertEquals("t0", dist.findBucketForScore(-1.0)?.key)
+        assertNull(dist.findBucketForScore(Double.NaN))
+    }
+
+    @Test
+    fun `test SubjectDetailStat formattedPassRate rounds instead of truncating`() {
+        assertEquals("29%", SubjectDetailStat(passRate = "0.29").formattedPassRate)
+        assertEquals("86%", SubjectDetailStat(passRate = "0.859").formattedPassRate)
+        assertEquals("86%", SubjectDetailStat(passRate = "85.6").formattedPassRate)
+        assertEquals("--", SubjectDetailStat(passRate = "").formattedPassRate)
+    }
 }

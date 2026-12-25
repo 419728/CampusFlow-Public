@@ -370,8 +370,11 @@ class ScoreCheckWorker(
                 for (subj in subjects) {
                     val score = subj.score.trim()
                     currentScores[subj.subject] = score
-                    val prev = previousScores[subj.subject]
-                    if (score.isNotBlank() && score != "null" && (prev.isNullOrBlank() || prev == "null")) {
+                    val prev = previousScores[subj.subject]?.trim()
+                    val wasUnpublished = prev.isNullOrBlank() ||
+                        prev.equals("null", ignoreCase = true) ||
+                        prev == "--"
+                    if (subj.isScorePublished && wasUnpublished) {
                         newScoreAnnouncements.add("${subj.subject}: ${score}分")
                     }
                 }
@@ -424,7 +427,7 @@ class ScoreCheckWorker(
                 }
 
                 // Auto-Stop ONLY when the resolved TARGET exam itself is completely finalized
-                val isTotalCalculated = stats.scoreSum.isNotBlank() && stats.average.isNotBlank()
+                val isTotalCalculated = com.example.util.LiveExamScoreCalculator.isOfficialScoreFinalized(stats)
                 val areAllSubjectsScored = subjects.isNotEmpty() && subjects.all { it.isScorePublished }
 
                 if (isTotalCalculated || areAllSubjectsScored) {
