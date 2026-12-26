@@ -72,8 +72,12 @@ data class ScoreDistribution(
         )
 
     fun findBucketForScore(score: Double?): ScoreBucket? {
-        if (score == null) return null
-        return buckets.firstOrNull { score in it.minScore..it.maxScore }
+        if (score == null || !score.isFinite()) return null
+        if (score >= 100.0) return buckets.first()
+        if (score < 0.0) return buckets.last()
+        return buckets.firstOrNull { score >= it.minScore && score <= it.maxScore }
+            ?: buckets.firstOrNull { score >= it.minScore }
+            ?: buckets.last()
     }
 }
 
@@ -98,12 +102,9 @@ data class SubjectDetailStat(
         get() {
             if (passRate.isBlank()) return "--"
             val num = passRate.toDoubleOrNull()
-            return if (num != null) {
-                if (num <= 1.0) {
-                    "${(num * 100).toInt()}%"
-                } else {
-                    "${num.toInt()}%"
-                }
+            return if (num != null && num.isFinite()) {
+                val percent = if (num <= 1.0) num * 100.0 else num
+                "${kotlin.math.round(percent).toInt()}%"
             } else {
                 passRate
             }

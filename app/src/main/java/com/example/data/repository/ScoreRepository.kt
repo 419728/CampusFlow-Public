@@ -1447,6 +1447,7 @@ class ScoreRepository(context: Context) {
         clearSavedCredentials()
         sessionKey = null
         currentStudent = null
+        apiService.clearCookies()
         clearAllCache()
         prefs.edit().remove("scan_logs_history").apply()
         isScoreNotificationEnabled = false

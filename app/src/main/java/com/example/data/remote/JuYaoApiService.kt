@@ -90,7 +90,9 @@ class JuYaoApiService(
     }
 
     fun clearCookies() {
-        cookieStore.clear()
+        synchronized(cookieStore) {
+            cookieStore.clear()
+        }
     }
 
     /**
@@ -499,6 +501,7 @@ class JuYaoApiService(
         val indexPaths = listOf("/Index.action", "/index.action")
         var html = ""
         for (path in indexPaths) {
+            var foundUserInfo = false
             try {
                 val request = Request.Builder()
                     .url(normalizeUrl(path))
@@ -508,11 +511,17 @@ class JuYaoApiService(
 
                 client.newCall(request).execute().use { resp ->
                     if (resp.isSuccessful) {
-                        html = resp.body?.string().orEmpty()
-                        if (html.contains("userInfo")) return@use
+                        val candidateHtml = resp.body?.string().orEmpty()
+                        if (candidateHtml.contains("userInfo")) {
+                            html = candidateHtml
+                            foundUserInfo = true
+                        } else if (html.isEmpty()) {
+                            html = candidateHtml
+                        }
                     }
                 }
             } catch (_: Exception) {}
+            if (foundUserInfo) break
         }
 
         val currentSchoolName = SupportedSchool.findByCode(schoolCode).fullName
@@ -750,14 +759,14 @@ class JuYaoApiService(
 
             val r = rows.getJSONObject(0)
             ExamStats(
-                classRank = r.optString("orderC", ""),
-                classCount = r.optString("pnmC", ""),
-                groupRank = r.optString("orderS", ""),
-                groupCount = r.optString("pnmS", ""),
-                allRank = r.optString("orderG", ""),
-                allCount = r.optString("pnmG", ""),
-                scoreSum = r.optString("scoreT", ""),
-                average = r.optString("scoreV", "")
+                classRank = r.optNonNullString("orderC"),
+                classCount = r.optNonNullString("pnmC"),
+                groupRank = r.optNonNullString("orderS"),
+                groupCount = r.optNonNullString("pnmS"),
+                allRank = r.optNonNullString("orderG"),
+                allCount = r.optNonNullString("pnmG"),
+                scoreSum = r.optNonNullString("scoreT"),
+                average = r.optNonNullString("scoreV")
             )
         }
     }
@@ -781,11 +790,11 @@ class JuYaoApiService(
             val list = mutableListOf<SubjectTermScore>()
             for (idx in 0 until rows.length()) {
                 val item = rows.getJSONObject(idx)
-                val classAvg = if (item.isNull("yl")) "" else item.optString("yl", "").trim()
-                val highMark = if (item.isNull("yh")) "" else item.optString("yh", "").trim()
-                val passRate = if (item.isNull("passRate")) "" else item.optString("passRate", "").trim()
-                val sd = if (item.isNull("sd")) "" else item.optString("sd", "").trim()
-                val scorePg = if (item.isNull("scorePg")) "" else item.optString("scorePg", "").trim()
+                val classAvg = item.optNonNullString("yl").trim()
+                val highMark = item.optNonNullString("yh").trim()
+                val passRate = item.optNonNullString("passRate").trim()
+                val sd = item.optNonNullString("sd").trim()
+                val scorePg = item.optNonNullString("scorePg").trim()
 
                 val distribution = ScoreDistribution(
                     t95 = item.optInt("t95", 0),
@@ -809,18 +818,18 @@ class JuYaoApiService(
 
                 list.add(
                     SubjectTermScore(
-                        subject = item.optString("subjId", ""),
-                        courseType = item.optString("courseType", ""),
-                        credits = item.optString("credits", ""),
-                        isPass = item.optString("passYn", "") == "是",
-                        score = item.optString("score", ""),
-                        scoreOriginal = item.optString("scoreSrc", ""),
-                        scoreExamed = item.optString("scoreExam", ""),
-                        scoreRetake = item.optString("scoreRem", ""),
+                        subject = item.optNonNullString("subjId"),
+                        courseType = item.optNonNullString("courseType"),
+                        credits = item.optNonNullString("credits"),
+                        isPass = item.optNonNullString("passYn") == "是",
+                        score = item.optNonNullString("score"),
+                        scoreOriginal = item.optNonNullString("scoreSrc"),
+                        scoreExamed = item.optNonNullString("scoreExam"),
+                        scoreRetake = item.optNonNullString("scoreRem"),
                         classAverage = classAvg,
-                        classRank = item.optString("orderC", ""),
-                        groupRank = item.optString("orderS", ""),
-                        allRank = item.optString("orderG", ""),
+                        classRank = item.optNonNullString("orderC"),
+                        groupRank = item.optNonNullString("orderS"),
+                        allRank = item.optNonNullString("orderG"),
                         classHighMark = highMark,
                         passRate = passRate,
                         standardDeviation = sd,
@@ -852,11 +861,15 @@ class JuYaoApiService(
             if (rows.length() == 0) return@withContext TermRanking()
             val r = rows.getJSONObject(0)
             TermRanking(
-                classRank = r.optString("orderCQ", ""),
-                groupRank = r.optString("orderSQ", ""),
-                allRank = r.optString("orderGQ", "")
+                classRank = r.optNonNullString("orderCQ"),
+                groupRank = r.optNonNullString("orderSQ"),
+                allRank = r.optNonNullString("orderGQ")
             )
         }
+    }
+
+    private fun JSONObject.optNonNullString(key: String, fallback: String = ""): String {
+        return if (isNull(key)) fallback else optString(key, fallback)
     }
 
     suspend fun getRewardsRecord(sessionKey: String): List<RewardRecord> = withContext(Dispatchers.IO) {

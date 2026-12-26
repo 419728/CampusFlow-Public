@@ -238,8 +238,28 @@ object AppUpdateManager {
             a.prerelease == null && b.prerelease == null -> 0
             a.prerelease == null && b.prerelease != null -> 1
             a.prerelease != null && b.prerelease == null -> -1
-            else -> a.prerelease!!.compareTo(b.prerelease!!, ignoreCase = true)
+            else -> comparePrerelease(a.prerelease!!, b.prerelease!!)
         }
+    }
+
+    private fun comparePrerelease(a: String, b: String): Int {
+        val partsA = a.split('.')
+        val partsB = b.split('.')
+        val maxLen = maxOf(partsA.size, partsB.size)
+        for (i in 0 until maxLen) {
+            val partA = partsA.getOrNull(i) ?: return -1
+            val partB = partsB.getOrNull(i) ?: return 1
+            val numA = partA.toIntOrNull()
+            val numB = partB.toIntOrNull()
+            val cmp = when {
+                numA != null && numB != null -> numA.compareTo(numB)
+                numA != null && numB == null -> -1
+                numA == null && numB != null -> 1
+                else -> partA.compareTo(partB, ignoreCase = true)
+            }
+            if (cmp != 0) return cmp
+        }
+        return 0
     }
 
     fun isNewerVersion(remoteTag: String, currentVersion: String = BuildConfig.VERSION_NAME): Boolean {
@@ -280,9 +300,9 @@ object AppUpdateManager {
         if (bytes <= 0L) return "未知大小"
         val mb = bytes / (1024.0 * 1024.0)
         return if (mb >= 1.0) {
-            String.format("%.1f MB", mb)
+            String.format(java.util.Locale.US, "%.1f MB", mb)
         } else {
-            String.format("%.0f KB", bytes / 1024.0)
+            String.format(java.util.Locale.US, "%.0f KB", bytes / 1024.0)
         }
     }
 
