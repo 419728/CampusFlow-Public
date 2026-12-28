@@ -18,11 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.model.ExamScheduleConfig
 import com.example.data.model.ScanMonitoringMode
 import com.example.data.model.TargetExamOrder
@@ -89,6 +94,26 @@ fun NotificationsHubSubScreen(
             "已關閉 · 背景自動檢查校務新成績 · 點此進入設定"
     }
 
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var systemNotifEnabled by remember {
+        mutableStateOf(
+            runCatching { NotificationManagerCompat.from(context).areNotificationsEnabled() }.getOrDefault(true)
+        )
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                systemNotifEnabled = runCatching {
+                    NotificationManagerCompat.from(context).areNotificationsEnabled()
+                }.getOrDefault(true)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -96,6 +121,48 @@ fun NotificationsHubSubScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        if (!systemNotifEnabled) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = ScoreFailContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { openAppNotificationSettings(context) }
+                    .testTag("notif_permission_warning_banner")
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.NotificationsOff,
+                        contentDescription = null,
+                        tint = ScoreFailRed,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "系統通知權限未開啟",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            color = ScoreFailRed
+                        )
+                        Text(
+                            text = "目前 Android 系統封鎖了本 App 的通知，點擊前往系統設定開啟。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ScoreFailRed.copy(alpha = 0.9f)
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = ScoreFailRed
+                    )
+                }
+            }
+        }
+
         Text(
             text = "各項通知皆可獨立快速開關，點擊卡片可進入專屬詳細設定頁。",
             style = MaterialTheme.typography.bodySmall,

@@ -3,7 +3,7 @@
 學伴是一款以 Kotlin 和 Jetpack Compose 開發的 Android 校園工具，協助學生在手機上查看校務資料、管理課表與行程，並收到提醒。
 
 [![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/Version-V1.0.1-informational)
+![Version](https://img.shields.io/badge/Version-V1.0.2-informational)
 ![Android](https://img.shields.io/badge/Android-7.0%2B-green)
 
 ## 主要功能

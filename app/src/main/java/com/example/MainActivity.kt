@@ -18,6 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ui.components.LogoutConfirmDialog
 import com.example.ui.screens.*
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.AppTab
@@ -468,7 +472,11 @@ fun MainApp(mainViewModel: MainViewModel) {
                                 onDownloadReleaseSource = mainViewModel::downloadReleaseSource,
                                 onCancelReleaseSourceDownload = mainViewModel::cancelReleaseSourceDownload,
                                 onClearReleaseHistoryCache = mainViewModel::clearReleaseHistoryDownloadCache,
-                                onClearReleaseHistoryMessages = mainViewModel::clearReleaseHistoryMessages
+                                onClearReleaseHistoryMessages = mainViewModel::clearReleaseHistoryMessages,
+                                onRunDiagnostics = mainViewModel::runNetworkDiagnostics,
+                                onDismissDiagnostics = mainViewModel::dismissDiagnostics,
+                                onClearCachedData = mainViewModel::clearCachedAcademicDataOnly,
+                                onRefreshWidgets = mainViewModel::refreshWidgetsManual
                             )
                         }
 
@@ -530,6 +538,8 @@ fun SecurityLockOverlay(
     onUnlock: () -> Unit,
     onLogout: () -> Unit
 ) {
+    var showLogoutConfirm by remember { mutableStateOf(false) }
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -646,7 +656,7 @@ fun SecurityLockOverlay(
             Spacer(modifier = Modifier.height(12.dp))
 
             OutlinedButton(
-                onClick = onLogout,
+                onClick = { showLogoutConfirm = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
@@ -662,5 +672,17 @@ fun SecurityLockOverlay(
                 Text("切換帳號或登出", style = MaterialTheme.typography.bodyMedium)
             }
         }
+    }
+
+    if (showLogoutConfirm) {
+        LogoutConfirmDialog(
+            schoolName = schoolName,
+            studentId = studentId,
+            onDismiss = { showLogoutConfirm = false },
+            onConfirmLogout = {
+                showLogoutConfirm = false
+                onLogout()
+            }
+        )
     }
 }

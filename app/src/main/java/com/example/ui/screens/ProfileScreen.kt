@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.data.model.*
+import com.example.ui.components.LogoutConfirmDialog
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.MainUiState
 import java.text.SimpleDateFormat
@@ -51,6 +53,7 @@ import java.util.Locale
 
 enum class ProfileSubScreen {
     MAIN,
+    // 學業與提醒
     SCORES_REPORTS_HUB,
     REPORT_EXAM_EXPORT,
     REPORT_GROUP_DISTRIBUTION,
@@ -60,11 +63,15 @@ enum class ProfileSubScreen {
     NOTIF_MORNING,
     NOTIF_CALENDAR,
     NOTIF_SCORE,
-    SECURITY_LOGS_HUB,
+    // 帳號、連線與資料
     SECURITY,
+    SERVER_CONNECTION,
     CACHE_SYNC,
     SYSTEM_LOGS,
-    THEME_SERVER,
+    // 外觀與偏好
+    APPEARANCE,
+    // 協助與關於
+    HELP_GUIDE,
     ABOUT_HUB,
     ABOUT_UPDATE,
     ABOUT_README,
@@ -150,11 +157,15 @@ fun ProfileScreen(
     onDownloadReleaseSource: (com.example.util.GitHubReleaseInfo, com.example.util.SourceArchiveFormat) -> Unit = { _, _ -> },
     onCancelReleaseSourceDownload: () -> Unit = {},
     onClearReleaseHistoryCache: () -> Unit = {},
-    onClearReleaseHistoryMessages: () -> Unit = {}
+    onClearReleaseHistoryMessages: () -> Unit = {},
+    onRunDiagnostics: () -> Unit = {},
+    onDismissDiagnostics: () -> Unit = {},
+    onClearCachedData: () -> Unit = {},
+    onRefreshWidgets: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var currentSubScreen by remember { mutableStateOf(ProfileSubScreen.MAIN) }
-    var systemLogsOrigin by remember { mutableStateOf(ProfileSubScreen.SECURITY_LOGS_HUB) }
+    var systemLogsOrigin by remember { mutableStateOf(ProfileSubScreen.MAIN) }
 
     LaunchedEffect(currentSubScreen) {
         when (currentSubScreen) {
@@ -170,6 +181,7 @@ fun ProfileScreen(
 
     var showServerConfigDialog by remember { mutableStateOf(false) }
     var showPasswordSyncDialog by remember { mutableStateOf(false) }
+    var showLogoutConfirmDialog by remember { mutableStateOf(false) }
     var showExamDateDialog by remember { mutableStateOf<Pair<Int, String>?>(null) }
     val currentSchool = uiState.selectedSchool
 
@@ -198,8 +210,6 @@ fun ProfileScreen(
             ProfileSubScreen.NOTIF_MORNING,
             ProfileSubScreen.NOTIF_CALENDAR,
             ProfileSubScreen.NOTIF_SCORE -> ProfileSubScreen.NOTIFICATIONS
-            ProfileSubScreen.SECURITY,
-            ProfileSubScreen.CACHE_SYNC -> ProfileSubScreen.SECURITY_LOGS_HUB
             ProfileSubScreen.SYSTEM_LOGS -> systemLogsOrigin
             ProfileSubScreen.ABOUT_UPDATE,
             ProfileSubScreen.ABOUT_README,
@@ -221,7 +231,7 @@ fun ProfileScreen(
                 title = {
                     Text(
                         text = when (currentSubScreen) {
-                            ProfileSubScreen.MAIN -> "個人與系統設定"
+                            ProfileSubScreen.MAIN -> "設定"
                             ProfileSubScreen.SCORES_REPORTS_HUB -> "成績與報表設定"
                             ProfileSubScreen.REPORT_EXAM_EXPORT -> "期中考成績單匯出"
                             ProfileSubScreen.REPORT_GROUP_DISTRIBUTION -> "段考類組組距下載"
@@ -231,12 +241,13 @@ fun ProfileScreen(
                             ProfileSubScreen.NOTIF_MORNING -> "晨間課程提醒"
                             ProfileSubScreen.NOTIF_CALENDAR -> "學校行事曆通知與同步"
                             ProfileSubScreen.NOTIF_SCORE -> "段考新成績推播通知"
-                            ProfileSubScreen.SECURITY_LOGS_HUB -> "安全與連線日誌"
                             ProfileSubScreen.SECURITY -> "帳號與安全驗證"
-                            ProfileSubScreen.CACHE_SYNC -> "快取與連線同步"
+                            ProfileSubScreen.SERVER_CONNECTION -> "校務連線與伺服器"
+                            ProfileSubScreen.CACHE_SYNC -> "快取與資料同步"
                             ProfileSubScreen.SYSTEM_LOGS -> "系統運作與連線日誌"
-                            ProfileSubScreen.THEME_SERVER -> "外觀主題與伺服器"
-                            ProfileSubScreen.ABOUT_HUB -> "關於"
+                            ProfileSubScreen.APPEARANCE -> "外觀主題"
+                            ProfileSubScreen.HELP_GUIDE -> "使用教學與常見問題"
+                            ProfileSubScreen.ABOUT_HUB -> "關於與版本更新"
                             ProfileSubScreen.ABOUT_UPDATE -> "檢查更新"
                             ProfileSubScreen.ABOUT_README -> "使用說明"
                             ProfileSubScreen.ABOUT_RELEASES -> "歷史版本與原始碼"
@@ -260,13 +271,11 @@ fun ProfileScreen(
                                     ProfileSubScreen.NOTIF_MORNING,
                                     ProfileSubScreen.NOTIF_CALENDAR,
                                     ProfileSubScreen.NOTIF_SCORE -> "返回通知提醒中心"
-                                    ProfileSubScreen.SECURITY,
-                                    ProfileSubScreen.CACHE_SYNC -> "返回安全與連線日誌"
                                     ProfileSubScreen.SYSTEM_LOGS -> "返回上一層設定"
                                     ProfileSubScreen.ABOUT_UPDATE,
                                     ProfileSubScreen.ABOUT_README,
                                     ProfileSubScreen.ABOUT_RELEASES -> "返回關於"
-                                    else -> "返回主設定"
+                                    else -> "返回設定"
                                 }
                             )
                         }
@@ -288,8 +297,15 @@ fun ProfileScreen(
                     ProfileMainMenu(
                         uiState = uiState,
                         currentSchool = currentSchool,
-                        onNavigate = { currentSubScreen = it },
-                        onLogout = onLogout
+                        onNavigate = { target ->
+                            if (target == ProfileSubScreen.SYSTEM_LOGS) {
+                                systemLogsOrigin = ProfileSubScreen.MAIN
+                                onSelectLogCategory(SystemLogCategory.ALL)
+                                onRefreshSystemLogs()
+                            }
+                            currentSubScreen = target
+                        },
+                        onLogout = { showLogoutConfirmDialog = true }
                     )
                 }
                 ProfileSubScreen.SCORES_REPORTS_HUB -> {
@@ -366,17 +382,12 @@ fun ProfileScreen(
                         onDismissMessage = onDismissSubjectRankMessage
                     )
                 }
-                ProfileSubScreen.SECURITY_LOGS_HUB -> {
-                    SecurityLogsHubSubScreen(
+                ProfileSubScreen.SERVER_CONNECTION -> {
+                    ServerConnectionSettingsSubScreen(
                         uiState = uiState,
-                        onOpenSecurity = { currentSubScreen = ProfileSubScreen.SECURITY },
-                        onOpenCacheSync = { currentSubScreen = ProfileSubScreen.CACHE_SYNC },
-                        onOpenSystemLogs = {
-                            systemLogsOrigin = ProfileSubScreen.SECURITY_LOGS_HUB
-                            onSelectLogCategory(SystemLogCategory.ALL)
-                            onRefreshSystemLogs()
-                            currentSubScreen = ProfileSubScreen.SYSTEM_LOGS
-                        }
+                        currentSchool = currentSchool,
+                        onShowServerConfig = { showServerConfigDialog = true },
+                        onRunDiagnostics = onRunDiagnostics
                     )
                 }
                 ProfileSubScreen.SECURITY -> {
@@ -395,7 +406,9 @@ fun ProfileScreen(
                         uiState = uiState,
                         onSetCacheDuration = onSetCacheDurationDays,
                         onSetAutoRefreshExpiredData = onSetAutoRefreshExpiredData,
-                        onManualSync = onManualFullSync
+                        onManualSync = onManualFullSync,
+                        onClearCachedData = onClearCachedData,
+                        onRefreshWidgets = onRefreshWidgets
                     )
                 }
                 ProfileSubScreen.NOTIFICATIONS -> {
@@ -496,12 +509,18 @@ fun ProfileScreen(
                         onGetExportText = onGetSystemLogsExportText
                     )
                 }
-                ProfileSubScreen.THEME_SERVER -> {
-                    ThemeServerSettingsSubScreen(
+                ProfileSubScreen.APPEARANCE -> {
+                    AppearanceSettingsSubScreen(
                         uiState = uiState,
-                        currentSchool = currentSchool,
-                        onSetThemeMode = onSetThemeMode,
-                        onShowServerConfig = { showServerConfigDialog = true }
+                        onSetThemeMode = onSetThemeMode
+                    )
+                }
+                ProfileSubScreen.HELP_GUIDE -> {
+                    HelpGuideSubScreen(
+                        uiState = uiState,
+                        onRunDiagnostics = onRunDiagnostics,
+                        onOpenNotifications = { currentSubScreen = ProfileSubScreen.NOTIFICATIONS },
+                        onOpenReadme = { currentSubScreen = ProfileSubScreen.ABOUT_README }
                     )
                 }
                 ProfileSubScreen.ABOUT_HUB -> {
@@ -586,6 +605,26 @@ fun ProfileScreen(
             }
         )
     }
+
+    if (showLogoutConfirmDialog) {
+        LogoutConfirmDialog(
+            schoolName = uiState.currentStudent?.schoolName?.ifBlank { currentSchool.fullName } ?: currentSchool.fullName,
+            studentId = uiState.currentStudent?.studentId?.ifBlank { uiState.savedStudentId } ?: uiState.savedStudentId,
+            onDismiss = { showLogoutConfirmDialog = false },
+            onConfirmLogout = {
+                showLogoutConfirmDialog = false
+                onLogout()
+            }
+        )
+    }
+
+    if (uiState.isRunningDiagnostics || uiState.diagnosticResult != null) {
+        SettingsNetworkDiagnosticDialog(
+            isRunning = uiState.isRunningDiagnostics,
+            result = uiState.diagnosticResult,
+            onDismiss = onDismissDiagnostics
+        )
+    }
 }
 
 @Composable
@@ -595,14 +634,21 @@ private fun ProfileMainMenu(
     onNavigate: (ProfileSubScreen) -> Unit,
     onLogout: () -> Unit
 ) {
+    val context = LocalContext.current
+    @Suppress("DEPRECATION")
+    val clipboardManager = LocalClipboardManager.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Digital Student ID Card
+        val std = uiState.currentStudent ?: StudentInfo(studentId = uiState.savedStudentId)
+        val displayStudentId = std.studentId.ifBlank { uiState.savedStudentId }
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
@@ -630,28 +676,64 @@ private fun ProfileMainMenu(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        val nameText = uiState.currentStudent?.name?.ifBlank { "校務認證學生" } ?: "校務認證學生"
+                        val nameText = std.name.ifBlank { "校務認證學生" }
                         Text(
                             text = nameText,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = Color.White
                         )
                         Text(
-                            text = uiState.currentStudent?.schoolName ?: currentSchool.fullName,
+                            text = std.schoolName.ifBlank { currentSchool.fullName },
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.8f)
                         )
                     }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.16f)
-                    ) {
-                        Text(
-                            text = "CampusFlow",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                    if (displayStudentId.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color.White.copy(alpha = 0.16f),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    clipboardManager.setText(AnnotatedString(displayStudentId))
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "已複製學號：$displayStudentId",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                .testTag("copy_student_id_chip")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ContentCopy,
+                                    contentDescription = "複製學號",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "複製學號",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color.White.copy(alpha = 0.16f)
+                        ) {
+                            Text(
+                                text = "CampusFlow",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
 
@@ -659,36 +741,30 @@ private fun ProfileMainMenu(
                 HorizontalDivider(color = Color.White.copy(alpha = 0.15f))
                 Spacer(modifier = Modifier.height(16.dp))
 
-                val std = uiState.currentStudent ?: StudentInfo(studentId = "--")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    ProfileField("學號", std.studentId.ifBlank { "--" })
+                    ProfileField("學號", displayStudentId.ifBlank { "--" })
                     ProfileField("班級", if (std.classNumber.isNotBlank()) "${std.classNumber}班" else "--")
                     ProfileField("座號", if (std.seatNumber.isNotBlank()) "${std.seatNumber}號" else "--")
                 }
             }
         }
 
-        Text(
-            text = "功能設定選單",
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        // Section 1: 學業與提醒
+        SettingsSectionHeader("學業與提醒")
 
-        // Category 1: 成績與報表設定
         val weightedLabel = if (uiState.liveScoreUseWeighted) "即時加權計算" else "即時算術計算"
         SettingsCategoryCard(
             icon = Icons.Default.Assessment,
             iconTint = TcfshBlueAccent,
             title = "成績與報表設定",
-            subtitle = "$weightedLabel · 組距與單科排名同步、成績單匯出",
+            subtitle = "$weightedLabel · 組距分析、單科排名與成績單匯出",
             testTag = "category_scores_reports",
             onClick = { onNavigate(ProfileSubScreen.SCORES_REPORTS_HUB) }
         )
 
-        // Category 2: 通知提醒中心
         val enabledNotifCount = listOf(
             uiState.morningCourseNotifEnabled,
             uiState.calendarNotifEnabled,
@@ -699,57 +775,106 @@ private fun ProfileMainMenu(
             icon = Icons.Default.NotificationsActive,
             iconTint = TcfshGoldAccent,
             title = "通知提醒中心",
-            subtitle = if (enabledNotifCount > 0) {
-                "已開啟 $enabledNotifCount/3 項提醒（晨間課表 / 行事曆 / 成績）"
-            } else {
-                "晨間今日課程、學校行事曆、段考成績推播"
-            },
+            subtitle = "晨間課表、學校行事曆提醒與背景同步、段考成績推播",
+            badgeText = if (enabledNotifCount > 0) "$enabledNotifCount/3 開啟" else null,
+            badgeColor = TcfshGoldAccent,
             testTag = "category_notifications",
             onClick = { onNavigate(ProfileSubScreen.NOTIFICATIONS) }
         )
 
-        // Category 3: 安全與連線日誌
+        // Section 2: 帳號、連線與資料
+        SettingsSectionHeader("帳號、連線與資料")
+
         SettingsCategoryCard(
             icon = Icons.Default.Security,
             iconTint = MaterialTheme.colorScheme.primary,
-            title = "安全與連線日誌",
-            subtitle = "生物辨識 (${formatBiometricInterval(uiState.biometricVerifyIntervalDays)})、快取同步與稽核日誌",
-            testTag = "category_security_logs",
-            onClick = { onNavigate(ProfileSubScreen.SECURITY_LOGS_HUB) }
+            title = "帳號與安全驗證",
+            subtitle = "生物辨識鎖 (${formatBiometricInterval(uiState.biometricVerifyIntervalDays)}) · 密碼加密與更新",
+            testTag = "category_security",
+            onClick = { onNavigate(ProfileSubScreen.SECURITY) }
         )
 
-        // Category 4: 外觀主題與伺服器
+        SettingsCategoryCard(
+            icon = Icons.Default.Dns,
+            iconTint = CampusTeal,
+            title = "校務連線與伺服器",
+            subtitle = "${currentSchool.shortName} (${currentSchool.code}) · 切換學校與連線診斷",
+            testTag = "category_server_connection",
+            onClick = { onNavigate(ProfileSubScreen.SERVER_CONNECTION) }
+        )
+
+        SettingsCategoryCard(
+            icon = Icons.Default.CloudSync,
+            iconTint = ScorePassGreen,
+            title = "快取與資料同步",
+            subtitle = "期限 (${formatCacheDuration(uiState.cacheDurationDays)}) · 手動更新、清除快取與小工具重整",
+            testTag = "category_cache_sync",
+            onClick = { onNavigate(ProfileSubScreen.CACHE_SYNC) }
+        )
+
+        val trafficLabel = if (uiState.isScoreNotificationEnabled || uiState.calendarAutoSyncEnabled) {
+            "背景白名單通道啟用中"
+        } else {
+            "嚴格背景流量封鎖生效中"
+        }
+        SettingsCategoryCard(
+            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+            iconTint = CampusSky,
+            title = "系統運作與連線日誌",
+            subtitle = "$trafficLabel · 查看通知與連線稽核紀錄",
+            testTag = "category_system_logs",
+            onClick = { onNavigate(ProfileSubScreen.SYSTEM_LOGS) }
+        )
+
+        // Section 3: 外觀與偏好
+        SettingsSectionHeader("外觀與偏好")
+
         SettingsCategoryCard(
             icon = Icons.Default.Palette,
-            iconTint = MaterialTheme.colorScheme.tertiary,
-            title = "外觀主題與伺服器",
-            subtitle = "介面主題 (${uiState.themeMode.title})、${currentSchool.shortName} 端點與診斷",
-            testTag = "category_theme_server",
-            onClick = { onNavigate(ProfileSubScreen.THEME_SERVER) }
+            iconTint = CampusPurple,
+            title = "外觀主題",
+            subtitle = "目前使用：${uiState.themeMode.title}",
+            testTag = "category_appearance",
+            onClick = { onNavigate(ProfileSubScreen.APPEARANCE) }
         )
 
-        // Category 5: 關於
-        val aboutSubtitle = when {
-            uiState.appUpdate.availableRelease != null -> {
-                val tag = com.example.util.AppUpdateManager.formatVersionTag(uiState.appUpdate.availableRelease.tagName)
-                "發現新版本 $tag · 檢查更新、使用說明、歷史版本與原始碼"
-            }
-            else -> {
-                val intervalLabel = com.example.util.AppUpdateManager.formatIntervalLabel(uiState.appUpdate.checkIntervalDays)
-                "檢查更新（$intervalLabel）、使用說明、歷史版本與原始碼"
-            }
+        // Section 4: 協助與關於
+        SettingsSectionHeader("協助與關於")
+
+        SettingsCategoryCard(
+            icon = Icons.AutoMirrored.Filled.HelpOutline,
+            iconTint = TcfshBlueAccent,
+            title = "使用教學與常見問題",
+            subtitle = "桌面小工具、iCal 行事曆訂閱、通知權限與登入排解",
+            testTag = "category_help_guide",
+            onClick = { onNavigate(ProfileSubScreen.HELP_GUIDE) }
+        )
+
+        val availableRelease = uiState.appUpdate.availableRelease
+        val hasUpdate = availableRelease != null
+        val aboutSubtitle = if (availableRelease != null) {
+            val tag = com.example.util.AppUpdateManager.formatVersionTag(availableRelease.tagName)
+            "發現新版本 $tag · 更新、README 與歷史版本"
+        } else {
+            val intervalLabel = com.example.util.AppUpdateManager.formatIntervalLabel(uiState.appUpdate.checkIntervalDays)
+            "檢查更新（$intervalLabel）、README、歷史版本與原始碼"
         }
 
         SettingsCategoryCard(
-            icon = if (uiState.appUpdate.availableRelease != null) Icons.Default.SystemUpdate else Icons.Default.Info,
-            iconTint = if (uiState.appUpdate.availableRelease != null) ScorePassGreen else MaterialTheme.colorScheme.primary,
-            title = "關於",
+            icon = if (hasUpdate) Icons.Default.SystemUpdate else Icons.Default.Info,
+            iconTint = if (hasUpdate) ScorePassGreen else MaterialTheme.colorScheme.primary,
+            title = "關於與版本更新",
             subtitle = aboutSubtitle,
+            badgeText = if (hasUpdate) "有新版本" else null,
+            badgeColor = ScorePassGreen,
             testTag = "category_about",
             onClick = { onNavigate(ProfileSubScreen.ABOUT_HUB) }
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Section 5: 帳號操作
+        SettingsSectionHeader("帳號操作")
 
         // System Version Row
         Surface(
@@ -758,7 +883,7 @@ private fun ProfileMainMenu(
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -783,7 +908,7 @@ private fun ProfileMainMenu(
             }
         }
 
-        // Logout Button
+        // Logout Button (triggers secondary confirmation dialog)
         Button(
             onClick = onLogout,
             modifier = Modifier
@@ -798,7 +923,7 @@ private fun ProfileMainMenu(
         ) {
             Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("登出校務帳號 (清除帳密與成績快取)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text("登出校務帳號", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -806,54 +931,13 @@ private fun ProfileMainMenu(
 }
 
 @Composable
-private fun SecurityLogsHubSubScreen(
-    uiState: MainUiState,
-    onOpenSecurity: () -> Unit,
-    onOpenCacheSync: () -> Unit,
-    onOpenSystemLogs: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SettingsCategoryCard(
-            icon = Icons.Default.Security,
-            iconTint = MaterialTheme.colorScheme.primary,
-            title = "帳號與安全驗證",
-            subtitle = "安全驗證頻率 (${formatBiometricInterval(uiState.biometricVerifyIntervalDays)})、密碼加密狀態與更新",
-            testTag = "category_security",
-            onClick = onOpenSecurity
-        )
-
-        SettingsCategoryCard(
-            icon = Icons.Default.CloudSync,
-            iconTint = ScorePassGreen,
-            title = "快取與連線同步",
-            subtitle = "緩存期限 (${formatCacheDuration(uiState.cacheDurationDays)})、嚴格流量防護、立即更新",
-            testTag = "category_cache_sync",
-            onClick = onOpenCacheSync
-        )
-
-        SettingsCategoryCard(
-            icon = Icons.AutoMirrored.Filled.ReceiptLong,
-            iconTint = Color(0xFF0284C7),
-            title = "系統運作與連線日誌",
-            subtitle = if (uiState.isScoreNotificationEnabled || uiState.calendarAutoSyncEnabled) {
-                val activeChannels = buildList {
-                    if (uiState.isScoreNotificationEnabled) add("成績檢查")
-                    if (uiState.calendarAutoSyncEnabled) add("行事曆同步")
-                }.joinToString("、")
-                "已授權背景連線：$activeChannels · 每次連線皆留有稽核紀錄"
-            } else {
-                "嚴格背景流量封鎖生效中 · 查看通知、成績與連線稽核"
-            },
-            testTag = "category_system_logs",
-            onClick = onOpenSystemLogs
-        )
-    }
+private fun SettingsSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+    )
 }
 
 @Composable
@@ -863,6 +947,8 @@ private fun SettingsCategoryCard(
     title: String,
     subtitle: String,
     testTag: String,
+    badgeText: String? = null,
+    badgeColor: Color = ScorePassGreen,
     onClick: () -> Unit
 ) {
     Card(
@@ -898,11 +984,29 @@ private fun SettingsCategoryCard(
             Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (!badgeText.isNullOrBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = badgeColor.copy(alpha = 0.14f)
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = badgeColor,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
@@ -1116,8 +1220,12 @@ private fun CacheSyncSettingsSubScreen(
     uiState: MainUiState,
     onSetCacheDuration: (Int) -> Unit,
     onSetAutoRefreshExpiredData: (Boolean) -> Unit,
-    onManualSync: () -> Unit
+    onManualSync: () -> Unit,
+    onClearCachedData: () -> Unit,
+    onRefreshWidgets: () -> Unit
 ) {
+    var showClearCacheConfirm by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1312,7 +1420,91 @@ private fun CacheSyncSettingsSubScreen(
             }
         }
 
+        // Maintenance Tools Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Widgets,
+                        contentDescription = null,
+                        tint = TcfshBlueAccent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "實用維護工具",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onRefreshWidgets,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .testTag("refresh_widgets_button"),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("立即重新整理所有桌面小工具")
+                }
+
+                OutlinedButton(
+                    onClick = { showClearCacheConfirm = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .testTag("clear_academic_cache_button"),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(
+                        Icons.Default.DeleteOutline,
+                        contentDescription = null,
+                        tint = ScoreFailRed,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("清除成績與課表快取（保留登入與待辦）", color = ScoreFailRed)
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
+    }
+
+    if (showClearCacheConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearCacheConfirm = false },
+            title = { Text("清除本機快取") },
+            text = {
+                Text("將會清除本機的成績、課表、獎懲缺曠與報表分析快取。\n您的登入憑證、待辦清單、iCal 行事曆訂閱與偏好設定都會完整保留，之後可隨時重新同步。")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showClearCacheConfirm = false
+                        onClearCachedData()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ScoreFailRed),
+                    modifier = Modifier.testTag("confirm_clear_cache_button")
+                ) {
+                    Text("確認清除")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearCacheConfirm = false }) {
+                    Text("取消")
+                }
+            }
+        )
     }
 }
 
@@ -1673,11 +1865,99 @@ private fun SystemLogItemCard(entry: SystemLogEntry) {
 }
 
 @Composable
-private fun ThemeServerSettingsSubScreen(
+private fun AppearanceSettingsSubScreen(
+    uiState: MainUiState,
+    onSetThemeMode: (AppThemeMode) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            text = "選擇最適合您的介面色彩模式，設定會立即套用並自動儲存。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val options = listOf(
+            Triple(AppThemeMode.SYSTEM, Icons.Default.BrightnessAuto, "依據 Android 系統深色模式自動切換"),
+            Triple(AppThemeMode.LIGHT, Icons.Default.LightMode, "明亮清爽配色，適合日間與戶外閱讀"),
+            Triple(AppThemeMode.DARK, Icons.Default.DarkMode, "柔和深色配色，降低夜間閱讀刺眼感")
+        )
+
+        options.forEach { (mode, icon, desc) ->
+            val isSelected = uiState.themeMode == mode
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("theme_option_${mode.name}")
+                    .clickable { onSetThemeMode(mode) },
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isSelected) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    }
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 2.dp else 1.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = mode.title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = desc,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    RadioButton(
+                        selected = isSelected,
+                        onClick = { onSetThemeMode(mode) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServerConnectionSettingsSubScreen(
     uiState: MainUiState,
     currentSchool: SupportedSchool,
-    onSetThemeMode: (AppThemeMode) -> Unit,
-    onShowServerConfig: () -> Unit
+    onShowServerConfig: () -> Unit,
+    onRunDiagnostics: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -1686,45 +1966,6 @@ private fun ThemeServerSettingsSubScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Theme Selection Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Palette,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "介面外觀主題",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    AppThemeMode.entries.forEach { mode ->
-                        val isSelected = uiState.themeMode == mode
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { onSetThemeMode(mode) },
-                            label = { Text(mode.title, fontSize = 12.sp) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-        }
-
         // Server Endpoint Card
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -1771,7 +2012,10 @@ private fun ThemeServerSettingsSubScreen(
 
                 OutlinedButton(
                     onClick = onShowServerConfig,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .testTag("switch_school_server_button"),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1780,7 +2024,143 @@ private fun ThemeServerSettingsSubScreen(
                 }
             }
         }
+
+        // Diagnostics Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.NetworkCheck,
+                        contentDescription = null,
+                        tint = CampusSky,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "校務網路連線診斷",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+                Text(
+                    text = "檢測 DNS 解析、出口 IP（是否為境外機房）、Port 443 TCP 連線與 HTTP 回應狀態碼，協助快速排除無法連線的問題。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 19.sp
+                )
+                Button(
+                    onClick = onRunDiagnostics,
+                    enabled = !uiState.isRunningDiagnostics,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("settings_run_diagnostics_button"),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    if (uiState.isRunningDiagnostics) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("檢測連線狀態中...")
+                    } else {
+                        Icon(Icons.Default.NetworkCheck, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("執行校務網路連線診斷", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun SettingsNetworkDiagnosticDialog(
+    isRunning: Boolean,
+    result: NetworkDiagnosticResult?,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.NetworkCheck,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("校務網路連線診斷報告")
+            }
+        },
+        text = {
+            if (isRunning) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("正在檢測 DNS、TCP 與防火牆狀態...")
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    result?.let { d ->
+                        SettingRow(Icons.Default.Language, "目標主機", d.targetUrl)
+                        SettingRow(Icons.Default.Dns, "DNS 解析 IP", d.resolvedIp ?: "解析失敗")
+                        SettingRow(
+                            Icons.Default.Public,
+                            "本機出口 IP",
+                            "${d.publicIp ?: "未知"} ${if (d.isOverseasOrCloud) "(雲端/海外機房)" else "(台灣本地)"}"
+                        )
+                        SettingRow(
+                            if (d.tcpConnected) Icons.Default.CheckCircle else Icons.Default.Cancel,
+                            "TCP 連線 (Port 443)",
+                            if (d.tcpConnected) "成功" else "被防火牆拒絕 (RST/Refused)"
+                        )
+                        SettingRow(
+                            if (d.sslHandshakeOk) Icons.Default.CheckCircle else Icons.Default.Cancel,
+                            "SSL / HTTP 狀態",
+                            if (d.sslHandshakeOk) "狀態碼 ${d.httpStatusCode}" else "連線受阻"
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = d.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(10.dp),
+                                lineHeight = 18.sp
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss) {
+                Text("了解並關閉")
+            }
+        }
+    )
 }
 
 private fun formatCacheDuration(days: Int): String {

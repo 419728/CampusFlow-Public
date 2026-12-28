@@ -464,8 +464,8 @@ class ExampleRobolectricTest {
 
     @Test
     fun `test app version progression and BuildConfig sync`() {
-        assertEquals("1.0.0", BuildConfig.VERSION_NAME)
-        assertEquals(1, BuildConfig.VERSION_CODE)
+        assertEquals("1.0.2", BuildConfig.VERSION_NAME)
+        assertEquals(3, BuildConfig.VERSION_CODE)
     }
 
     @Test
@@ -2997,9 +2997,9 @@ class ExampleRobolectricTest {
             .putBoolean("subject_rank_beta_enabled", false)
             .commit()
 
-        // CampusFlow-Public resets version to V1.0.0 (Build 1); semver comparison remains intact
-        assertEquals("1.0.0", BuildConfig.VERSION_NAME)
-        assertEquals(1, BuildConfig.VERSION_CODE)
+        // CampusFlow-Public version bumped to V1.0.2 (Build 3); semver comparison remains intact
+        assertEquals("1.0.2", BuildConfig.VERSION_NAME)
+        assertEquals(3, BuildConfig.VERSION_CODE)
         assertTrue(com.example.util.AppUpdateManager.isNewerVersion("4.2.0", "4.1.8"))
 
         val repo = ScoreRepository(context)

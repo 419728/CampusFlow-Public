@@ -1010,6 +1010,58 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         loadCaptcha()
     }
 
+    fun clearCachedAcademicDataOnly() {
+        repository.clearAllCache()
+        repository.lastDataSyncTimestamp = 0L
+        _uiState.update {
+            it.copy(
+                lastDataSyncTimestamp = 0L,
+                semesters = emptyList(),
+                selectedSemester = null,
+                exams = emptyList(),
+                selectedExam = null,
+                examData = null,
+                latestPublishedExam = null,
+                semesterSubjectScores = emptyList(),
+                semesterRanking = null,
+                graduationCredits = emptyList(),
+                regularExamTrendData = emptyList(),
+                dailyExamTrendData = emptyList(),
+                semesterTrendData = emptyList(),
+                rewards = emptyList(),
+                absences = emptyList(),
+                timetable = null,
+                examReportExport = ExamReportExportUiState(),
+                groupDistributionExport = GroupDistributionExportUiState(),
+                schoolDistribution = SchoolDistributionUiState(
+                    isEnabled = repository.schoolDistributionEnabled,
+                    syncMode = repository.schoolDistributionSyncMode,
+                    defaultDeptCode = repository.schoolDistributionDefaultDeptCode
+                ),
+                subjectRank = SubjectRankUiState(
+                    isEnabled = repository.subjectRankEnabled,
+                    syncMode = repository.subjectRankSyncMode,
+                    requestOptions = repository.subjectRankRequestOptions
+                ),
+                syncStatusMessage = "已清除本機成績與課表快取（登入狀態與待辦已保留）"
+            )
+        }
+        CampusWidgetUpdater.refreshAllWidgets(getApplication())
+        appendSystemLog(
+            category = SystemLogCategory.SCHOOL_SYNC,
+            severity = SystemLogSeverity.INFO,
+            title = "使用者手動清除本機快取",
+            detail = "已清除成績、課表、獎懲缺曠與報表快取；已保留登入憑證、待辦清單與行事曆訂閱。"
+        )
+    }
+
+    fun refreshWidgetsManual() {
+        CampusWidgetUpdater.refreshAllWidgets(getApplication())
+        _uiState.update {
+            it.copy(notificationFeedbackMessage = "已重新整理所有桌面小工具")
+        }
+    }
+
     fun selectTab(tab: AppTab) {
         _uiState.update { it.copy(activeTab = tab) }
         when (tab) {
