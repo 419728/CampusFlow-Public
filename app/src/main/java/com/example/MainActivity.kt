@@ -165,46 +165,90 @@ fun MainApp(mainViewModel: MainViewModel) {
         }
     }
 
-    if (!uiState.isLoggedIn) {
-        LoginScreen(
-            loginState = loginState,
-            uiState = uiState,
-            onSelectSchool = mainViewModel::selectSchool,
-            onStudentIdChange = mainViewModel::onStudentIdChange,
-            onPasswordChange = mainViewModel::onPasswordChange,
-            onValidateCodeChange = mainViewModel::onValidateCodeChange,
-            onRefreshCaptcha = mainViewModel::loadCaptcha,
-            onAutoRecognizeCaptcha = mainViewModel::autoRecognizeCaptcha,
-            onLoginClick = mainViewModel::login,
-            onRunDiagnostics = mainViewModel::runNetworkDiagnostics,
-            onDismissDiagnostics = mainViewModel::dismissDiagnostics,
-            onUpdateServerConfig = mainViewModel::updateServerConfig,
-            onFetchFromGooglePasswordManager = {
-                if (activity != null) {
-                    mainViewModel.onStartGoogleCredentialFetch()
-                    coroutineScope.launch {
-                        when (val res = CredentialPasswordHelper.getSavedPasswordFromGoogle(activity)) {
-                            is GooglePasswordFetchResult.Success -> {
-                                mainViewModel.onGoogleCredentialFetched(res.studentId, res.password)
-                            }
-                            is GooglePasswordFetchResult.NoCredentials -> {
-                                mainViewModel.onGoogleCredentialFeedback(
-                                    "Google 密碼庫尚無本 App 憑證；可點擊「學號」或「密碼」輸入框，從系統「自動填入」選取網站 tchs.mlife.org.tw 儲存的帳密。"
-                                )
-                            }
-                            is GooglePasswordFetchResult.Cancelled -> {
-                                mainViewModel.onGoogleCredentialFeedback(null)
-                            }
-                            is GooglePasswordFetchResult.Error -> {
-                                mainViewModel.onGoogleCredentialFeedback(res.message)
+    var showGuestHelpAbout by remember { mutableStateOf(false) }
+
+    when {
+        showGuestHelpAbout -> {
+            GuestHelpAboutScreen(
+                uiState = uiState,
+                onClose = { showGuestHelpAbout = false },
+                onRunDiagnostics = mainViewModel::runNetworkDiagnostics,
+                onSetUpdateCheckIntervalDays = mainViewModel::setUpdateCheckIntervalDays,
+                onToggleIncludePrerelease = mainViewModel::setIncludePrereleaseUpdates,
+                onCheckForAppUpdateManual = mainViewModel::checkForAppUpdateManual,
+                onOpenUpdateDialog = mainViewModel::openUpdateDialog,
+                onRefreshReadmeManual = mainViewModel::refreshReadmeManual,
+                onLoadReleaseHistory = mainViewModel::loadReleaseHistory,
+                onSetReleaseHistoryFilter = mainViewModel::setReleaseHistoryFilter,
+                onDownloadHistoricalApk = mainViewModel::downloadHistoricalApk,
+                onCancelHistoricalApkDownload = mainViewModel::cancelHistoricalApkDownload,
+                onDownloadReleaseSource = mainViewModel::downloadReleaseSource,
+                onCancelReleaseSourceDownload = mainViewModel::cancelReleaseSourceDownload,
+                onClearReleaseHistoryCache = mainViewModel::clearReleaseHistoryDownloadCache,
+                onClearReleaseHistoryMessages = mainViewModel::clearReleaseHistoryMessages
+            )
+            if (uiState.isRunningDiagnostics || uiState.diagnosticResult != null) {
+                SettingsNetworkDiagnosticDialog(
+                    isRunning = uiState.isRunningDiagnostics,
+                    result = uiState.diagnosticResult,
+                    onDismiss = mainViewModel::dismissDiagnostics
+                )
+            }
+        }
+        !uiState.hasAcceptedDisclaimer -> {
+            DisclaimerConsentScreen(
+                onAgreeAndContinue = mainViewModel::acceptDisclaimer,
+                onOpenGuestHelpAbout = { showGuestHelpAbout = true }
+            )
+        }
+        !uiState.isLoggedIn -> {
+            LoginScreen(
+                loginState = loginState,
+                uiState = uiState,
+                onSelectSchool = mainViewModel::selectSchool,
+                onStudentIdChange = mainViewModel::onStudentIdChange,
+                onPasswordChange = mainViewModel::onPasswordChange,
+                onValidateCodeChange = mainViewModel::onValidateCodeChange,
+                onRefreshCaptcha = mainViewModel::loadCaptcha,
+                onAutoRecognizeCaptcha = mainViewModel::autoRecognizeCaptcha,
+                onLoginClick = mainViewModel::login,
+                onRunDiagnostics = mainViewModel::runNetworkDiagnostics,
+                onDismissDiagnostics = mainViewModel::dismissDiagnostics,
+                onUpdateServerConfig = mainViewModel::updateServerConfig,
+                onFetchFromGooglePasswordManager = {
+                    if (activity != null) {
+                        mainViewModel.onStartGoogleCredentialFetch()
+                        coroutineScope.launch {
+                            when (val res = CredentialPasswordHelper.getSavedPasswordFromGoogle(activity)) {
+                                is GooglePasswordFetchResult.Success -> {
+                                    mainViewModel.onGoogleCredentialFetched(res.studentId, res.password)
+                                }
+                                is GooglePasswordFetchResult.NoCredentials -> {
+                                    mainViewModel.onGoogleCredentialFeedback(
+                                        "Google 密碼庫尚無本 App 憑證；可點擊「學號」或「密碼」輸入框，從系統「自動填入」選取網站 tchs.mlife.org.tw 儲存的帳密。"
+                                    )
+                                }
+                                is GooglePasswordFetchResult.Cancelled -> {
+                                    mainViewModel.onGoogleCredentialFeedback(null)
+                                }
+                                is GooglePasswordFetchResult.Error -> {
+                                    mainViewModel.onGoogleCredentialFeedback(res.message)
+                                }
                             }
                         }
                     }
-                }
-            },
-            onDismissCredentialMessage = mainViewModel::dismissCredentialHelperMessage
-        )
-    } else {
+                },
+                onDismissCredentialMessage = mainViewModel::dismissCredentialHelperMessage,
+                onOpenGuestHelpAbout = { showGuestHelpAbout = true }
+            )
+        }
+        !uiState.hasCompletedInitialOnboarding -> {
+            InitialOnboardingScreen(
+                uiState = uiState,
+                onComplete = mainViewModel::completeInitialOnboarding
+            )
+        }
+        else -> {
         // Handle Back button to return to TODAY tab if not on TODAY
         BackHandler(enabled = uiState.activeTab != AppTab.TODAY) {
             mainViewModel.selectTab(AppTab.TODAY)
@@ -516,18 +560,19 @@ fun MainApp(mainViewModel: MainViewModel) {
                     onLogout = mainViewModel::logout
                 )
             }
-
-            // V4.1.5: Private GitHub Release Update Available Dialog
-            if (uiState.appUpdate.showUpdateDialog && uiState.appUpdate.availableRelease != null && !uiState.isBiometricLockActive) {
-                com.example.ui.screens.AppUpdateAvailableDialog(
-                    updateState = uiState.appUpdate,
-                    onDismiss = mainViewModel::dismissUpdateDialog,
-                    onSkipVersion = mainViewModel::skipAvailableUpdateVersion,
-                    onStartDownload = { onReady -> mainViewModel.startApkDownload(onReady) },
-                    onCancelDownload = mainViewModel::cancelApkDownload
-                )
-            }
         }
+    }
+    }
+
+    // Public GitHub Release Update Available Dialog (available both logged in and in guest Help & About)
+    if (uiState.appUpdate.showUpdateDialog && uiState.appUpdate.availableRelease != null && !uiState.isBiometricLockActive) {
+        com.example.ui.screens.AppUpdateAvailableDialog(
+            updateState = uiState.appUpdate,
+            onDismiss = mainViewModel::dismissUpdateDialog,
+            onSkipVersion = mainViewModel::skipAvailableUpdateVersion,
+            onStartDownload = { onReady -> mainViewModel.startApkDownload(onReady) },
+            onCancelDownload = mainViewModel::cancelApkDownload
+        )
     }
 }
 

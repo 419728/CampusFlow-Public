@@ -2083,7 +2083,7 @@ private fun ServerConnectionSettingsSubScreen(
 }
 
 @Composable
-private fun SettingsNetworkDiagnosticDialog(
+internal fun SettingsNetworkDiagnosticDialog(
     isRunning: Boolean,
     result: NetworkDiagnosticResult?,
     onDismiss: () -> Unit

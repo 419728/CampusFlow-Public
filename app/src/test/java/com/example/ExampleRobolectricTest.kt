@@ -464,8 +464,8 @@ class ExampleRobolectricTest {
 
     @Test
     fun `test app version progression and BuildConfig sync`() {
-        assertEquals("1.0.2", BuildConfig.VERSION_NAME)
-        assertEquals(3, BuildConfig.VERSION_CODE)
+        assertEquals("1.1.0", BuildConfig.VERSION_NAME)
+        assertEquals(4, BuildConfig.VERSION_CODE)
     }
 
     @Test
@@ -2997,9 +2997,9 @@ class ExampleRobolectricTest {
             .putBoolean("subject_rank_beta_enabled", false)
             .commit()
 
-        // CampusFlow-Public version bumped to V1.0.2 (Build 3); semver comparison remains intact
-        assertEquals("1.0.2", BuildConfig.VERSION_NAME)
-        assertEquals(3, BuildConfig.VERSION_CODE)
+        // CampusFlow-Public version bumped to V1.1.0 (Build 4); semver comparison remains intact
+        assertEquals("1.1.0", BuildConfig.VERSION_NAME)
+        assertEquals(4, BuildConfig.VERSION_CODE)
         assertTrue(com.example.util.AppUpdateManager.isNewerVersion("4.2.0", "4.1.8"))
 
         val repo = ScoreRepository(context)
@@ -3075,5 +3075,36 @@ class ExampleRobolectricTest {
         assertEquals("86%", SubjectDetailStat(passRate = "0.859").formattedPassRate)
         assertEquals("86%", SubjectDetailStat(passRate = "85.6").formattedPassRate)
         assertEquals("--", SubjectDetailStat(passRate = "").formattedPassRate)
+    }
+
+    @Test
+    fun `test disclaimer consent and initial onboarding config persistence`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val repository = ScoreRepository(context)
+
+        assertFalse(repository.hasAcceptedDisclaimer)
+        assertFalse(repository.hasCompletedInitialOnboarding)
+
+        repository.hasAcceptedDisclaimer = true
+        assertTrue(repository.hasAcceptedDisclaimer)
+
+        repository.applyInitialOnboardingConfig(
+            useWeighted = false,
+            deptCode = "2",
+            themeMode = AppThemeMode.DARK,
+            cacheDurationDays = 14,
+            biometricVerifyIntervalDays = 3,
+            scoreNotificationEnabled = true,
+            scanFrequencyHours = 6
+        )
+
+        assertTrue(repository.hasCompletedInitialOnboarding)
+        assertFalse(repository.liveScoreUseWeighted)
+        assertEquals("2", repository.schoolDistributionDefaultDeptCode)
+        assertEquals(AppThemeMode.DARK, repository.themeMode)
+        assertEquals(14, repository.cacheDurationDays)
+        assertEquals(3, repository.biometricVerifyIntervalDays)
+        assertTrue(repository.isScoreNotificationEnabled)
+        assertEquals(6, repository.scanFrequencyHours)
     }
 }

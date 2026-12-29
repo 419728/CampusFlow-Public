@@ -2406,6 +2406,35 @@ class ScoreRepository(context: Context) {
         get() = prefs.getBoolean("live_score_use_weighted", true)
         set(value) { prefs.edit().putBoolean("live_score_use_weighted", value).apply() }
 
+    // ==================== First-Launch Disclaimer & Initial Onboarding ====================
+
+    var hasAcceptedDisclaimer: Boolean
+        get() = prefs.getBoolean("has_accepted_disclaimer", false)
+        set(value) { prefs.edit().putBoolean("has_accepted_disclaimer", value).apply() }
+
+    var hasCompletedInitialOnboarding: Boolean
+        get() = prefs.getBoolean("has_completed_initial_onboarding", false)
+        set(value) { prefs.edit().putBoolean("has_completed_initial_onboarding", value).apply() }
+
+    fun applyInitialOnboardingConfig(
+        useWeighted: Boolean,
+        deptCode: String,
+        themeMode: AppThemeMode,
+        cacheDurationDays: Int,
+        biometricVerifyIntervalDays: Int,
+        scoreNotificationEnabled: Boolean,
+        scanFrequencyHours: Int
+    ) {
+        this.liveScoreUseWeighted = useWeighted
+        this.schoolDistributionDefaultDeptCode = deptCode.trim().ifEmpty { "0" }
+        this.themeMode = themeMode
+        this.cacheDurationDays = cacheDurationDays
+        this.biometricVerifyIntervalDays = biometricVerifyIntervalDays
+        this.scanFrequencyHours = scanFrequencyHours
+        this.isScoreNotificationEnabled = scoreNotificationEnabled
+        this.hasCompletedInitialOnboarding = true
+    }
+
     fun loadBundledDefaultReadme(): String {
         return try {
             appContext.resources.openRawResource(com.example.R.raw.default_readme)

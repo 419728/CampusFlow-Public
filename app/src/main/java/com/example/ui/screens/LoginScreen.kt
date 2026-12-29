@@ -66,7 +66,8 @@ fun LoginScreen(
     onDismissDiagnostics: () -> Unit,
     onUpdateServerConfig: (String, String) -> Unit,
     onFetchFromGooglePasswordManager: () -> Unit = {},
-    onDismissCredentialMessage: () -> Unit = {}
+    onDismissCredentialMessage: () -> Unit = {},
+    onOpenGuestHelpAbout: () -> Unit = {}
 ) {
     val focusManager = LocalFocusManager.current
     val autofill = LocalAutofill.current
@@ -759,7 +760,34 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Guest Help & About / Update Check Entry (accessible without login)
+            val hasUpdate = uiState.appUpdate.availableRelease != null
+            OutlinedButton(
+                onClick = onOpenGuestHelpAbout,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("login_open_help_about_button"),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(
+                    imageVector = if (hasUpdate) Icons.Default.SystemUpdate else Icons.Default.HelpOutline,
+                    contentDescription = null,
+                    tint = if (hasUpdate) ScorePassGreen else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (hasUpdate) "協助與關於（發現新版本可更新）" else "協助與關於（使用教學 / 檢查更新）",
+                    color = if (hasUpdate) ScorePassGreen else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
 
             // Security & Version Footer
             Row(

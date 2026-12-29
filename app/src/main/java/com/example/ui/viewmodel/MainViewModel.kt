@@ -215,7 +215,11 @@ data class MainUiState(
 
     // V4.2.0-beta.6: Live Preliminary Exam Score Setting & GitHub Release History
     val liveScoreUseWeighted: Boolean = true,
-    val releaseHistory: ReleaseHistoryUiState = ReleaseHistoryUiState()
+    val releaseHistory: ReleaseHistoryUiState = ReleaseHistoryUiState(),
+
+    // V1.1.0: First-Launch Disclaimer & Initial Onboarding
+    val hasAcceptedDisclaimer: Boolean = false,
+    val hasCompletedInitialOnboarding: Boolean = false
 )
 
 data class ExamReportExportUiState(
@@ -482,7 +486,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     cachedSnapshotCount = snapshots.size,
                     cachedSnapshots = snapshots
                 )
-            }
+            },
+            hasAcceptedDisclaimer = repository.hasAcceptedDisclaimer,
+            hasCompletedInitialOnboarding = repository.hasCompletedInitialOnboarding
         )
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -1060,6 +1066,59 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(notificationFeedbackMessage = "已重新整理所有桌面小工具")
         }
+    }
+
+    fun acceptDisclaimer() {
+        repository.hasAcceptedDisclaimer = true
+        _uiState.update { it.copy(hasAcceptedDisclaimer = true) }
+        appendSystemLog(
+            category = SystemLogCategory.SCHOOL_SYNC,
+            severity = SystemLogSeverity.INFO,
+            title = "使用者已閱讀並同意免責聲明"
+        )
+    }
+
+    fun completeInitialOnboarding(
+        useWeighted: Boolean,
+        deptCode: String,
+        themeMode: AppThemeMode,
+        cacheDurationDays: Int,
+        biometricVerifyIntervalDays: Int,
+        scoreNotificationEnabled: Boolean,
+        scanFrequencyHours: Int
+    ) {
+        val normalizedDept = deptCode.trim().ifEmpty { "0" }
+        repository.applyInitialOnboardingConfig(
+            useWeighted = useWeighted,
+            deptCode = normalizedDept,
+            themeMode = themeMode,
+            cacheDurationDays = cacheDurationDays,
+            biometricVerifyIntervalDays = biometricVerifyIntervalDays,
+            scoreNotificationEnabled = scoreNotificationEnabled,
+            scanFrequencyHours = scanFrequencyHours
+        )
+        repository.enforceBackgroundTrafficPolicy(getApplication())
+        _uiState.update {
+            it.copy(
+                hasCompletedInitialOnboarding = true,
+                liveScoreUseWeighted = useWeighted,
+                schoolDistribution = it.schoolDistribution.copy(defaultDeptCode = normalizedDept),
+                themeMode = themeMode,
+                cacheDurationDays = cacheDurationDays,
+                biometricVerifyIntervalDays = biometricVerifyIntervalDays,
+                isScoreNotificationEnabled = scoreNotificationEnabled,
+                scanFrequencyHours = scanFrequencyHours,
+                monitoringWindowStatus = repository.isCurrentlyInExamMonitoringWindow().second,
+                syncStatusMessage = "已完成初始設定，隨時可至「設定」頁面調整"
+            )
+        }
+        val deptLabel = com.example.data.model.ExamSchoolDistributionSnapshot.resolveDeptLabel(normalizedDept)
+        appendSystemLog(
+            category = SystemLogCategory.SCHOOL_SYNC,
+            severity = SystemLogSeverity.SUCCESS,
+            title = "已完成首次基本資料與初始設定",
+            detail = "段考加權：${if (useWeighted) "是" else "否"} · 類組：$deptLabel · 主題：${themeMode.title} · 同步期限：${if (cacheDurationDays == -1) "僅手動" else "${cacheDurationDays}天"} · 背景成績檢查：${if (scoreNotificationEnabled) "開啟（每${scanFrequencyHours}小時）" else "關閉"}"
+        )
     }
 
     fun selectTab(tab: AppTab) {
