@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassButton
+
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -770,7 +773,7 @@ private fun ReleaseDetailSheetContent(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onCancelApkDownload,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -799,7 +802,7 @@ private fun ReleaseDetailSheetContent(
                     }
 
                     if (needsInstallPermissionPrompt) {
-                        Button(
+                        GlassButton(
                             onClick = {
                                 context.startActivity(AppUpdateManager.createUnknownSourcesSettingsIntent(context))
                                 needsInstallPermissionPrompt = false
@@ -812,7 +815,7 @@ private fun ReleaseDetailSheetContent(
                             Text("前往開啟安裝權限", fontWeight = FontWeight.Bold)
                         }
                     } else {
-                        Button(
+                        GlassButton(
                             onClick = { launchInstaller(downloadedApkFile) },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -830,7 +833,7 @@ private fun ReleaseDetailSheetContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
+                        GlassOutlinedButton(
                             onClick = { onSaveApkAs(downloadedApkFile) },
                             modifier = Modifier
                                 .weight(1f)
@@ -842,7 +845,7 @@ private fun ReleaseDetailSheetContent(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("另存 APK")
                         }
-                        OutlinedButton(
+                        GlassOutlinedButton(
                             onClick = {
                                 shareFile(
                                     downloadedApkFile,
@@ -862,7 +865,7 @@ private fun ReleaseDetailSheetContent(
                         }
                     }
                 } else {
-                    Button(
+                    GlassButton(
                         onClick = { onDownloadApk(release) { /* Ready in sheet for install / save / share */ } },
                         enabled = release.apkAsset != null && !historyState.isDownloadingApk,
                         modifier = Modifier
@@ -994,7 +997,7 @@ private fun ReleaseDetailSheetContent(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onCancelSourceDownload,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1024,7 +1027,7 @@ private fun ReleaseDetailSheetContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
+                        GlassButton(
                             onClick = { onSaveSourceAs(downloadedSourceFile, selectedSourceFormat, suggestedName) },
                             modifier = Modifier
                                 .weight(1f)
@@ -1036,7 +1039,7 @@ private fun ReleaseDetailSheetContent(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("另存檔案", fontWeight = FontWeight.Bold)
                         }
-                        OutlinedButton(
+                        GlassOutlinedButton(
                             onClick = {
                                 shareFile(
                                     downloadedSourceFile,
@@ -1056,7 +1059,7 @@ private fun ReleaseDetailSheetContent(
                         }
                     }
                 } else {
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = { onDownloadSource(release, selectedSourceFormat) },
                         enabled = !historyState.isDownloadingSource,
                         modifier = Modifier

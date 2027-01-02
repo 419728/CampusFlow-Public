@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassTonalButton
+import com.example.ui.components.GlassButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -329,7 +332,7 @@ fun TodayScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
-                            FilledTonalButton(
+                            GlassTonalButton(
                                 onClick = onSyncTimetable,
                                 enabled = !uiState.isLoadingTimetable
                             ) {
@@ -395,7 +398,7 @@ fun TodayScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = {
                             editingTodo = null
                             showTodoSheet = true
@@ -1055,7 +1058,7 @@ private fun TodoEditorBottomSheet(
             )
 
             Spacer(modifier = Modifier.height(4.dp))
-            Button(
+            GlassButton(
                 onClick = {
                     if (title.isNotBlank()) {
                         onSave(title, note, category, subject, dueTimestamp, priority)

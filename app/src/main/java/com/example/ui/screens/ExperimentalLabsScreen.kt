@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassButton
+
 import android.app.Activity
 import android.content.Intent
 import android.widget.Toast
@@ -199,7 +202,7 @@ fun ExperimentalLabsSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .testTag("report_semester_selector"),
                             singleLine = true
                         )
@@ -253,7 +256,7 @@ fun ExperimentalLabsSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .testTag("report_exam_selector"),
                             singleLine = true
                         )
@@ -620,7 +623,7 @@ fun ExperimentalLabsSubScreen(
                 exportState.selectedExam != null &&
                 exportState.effectiveFormatCode.isNotBlank()
 
-            Button(
+            GlassButton(
                 onClick = onExportReport,
                 enabled = canExport,
                 modifier = Modifier
@@ -932,7 +935,7 @@ internal fun ExportReportResultCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Button(
+                GlassButton(
                     onClick = onSaveAsClick,
                     modifier = Modifier
                         .weight(1f)
@@ -949,7 +952,7 @@ internal fun ExportReportResultCard(
                     Text("另存新檔", fontWeight = FontWeight.Bold)
                 }
 
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onShareClick,
                     modifier = Modifier
                         .weight(1f)

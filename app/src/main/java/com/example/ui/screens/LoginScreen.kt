@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassTonalButton
+import com.example.ui.components.GlassButton
+
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -94,9 +98,10 @@ fun LoginScreen(
 
     val currentSchool = loginState.selectedSchool
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
+    com.example.ui.components.LiquidGlassAmbientCanvas(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Color.Transparent
+        ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -359,7 +364,7 @@ fun LoginScreen(
                                 }
 
                                 Spacer(modifier = Modifier.height(10.dp))
-                                OutlinedButton(
+                                GlassOutlinedButton(
                                     onClick = onRunDiagnostics,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -378,7 +383,7 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     // Explicit Google Password Manager trigger (never pops up automatically)
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onFetchFromGooglePasswordManager,
                         enabled = !loginState.isFetchingGoogleCredential && !loginState.isLoggingIn,
                         shape = RoundedCornerShape(12.dp),
@@ -691,7 +696,7 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     // Login Button
-                    Button(
+                    GlassButton(
                         onClick = {
                             focusManager.clearFocus()
                             onLoginClick()
@@ -764,7 +769,7 @@ fun LoginScreen(
 
             // Guest Help & About / Update Check Entry (accessible without login)
             val hasUpdate = uiState.appUpdate.availableRelease != null
-            OutlinedButton(
+            GlassOutlinedButton(
                 onClick = onOpenGuestHelpAbout,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -816,6 +821,7 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
     }
 
     // Network Diagnostics Dialog
@@ -877,7 +883,7 @@ fun LoginScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = onDismissDiagnostics) {
+                GlassButton(onClick = onDismissDiagnostics) {
                     Text("了解並關閉")
                 }
             }
@@ -903,7 +909,7 @@ fun LoginScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FilledTonalButton(
+                        GlassTonalButton(
                             onClick = {
                                 tempUrl = SupportedSchool.TCFSH.baseUrl
                                 tempCode = SupportedSchool.TCFSH.code
@@ -912,7 +918,7 @@ fun LoginScreen(
                         ) {
                             Text("臺中一中", fontSize = 12.sp)
                         }
-                        FilledTonalButton(
+                        GlassTonalButton(
                             onClick = {
                                 tempUrl = SupportedSchool.TCGS.baseUrl
                                 tempCode = SupportedSchool.TCGS.code
@@ -927,7 +933,7 @@ fun LoginScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FilledTonalButton(
+                        GlassTonalButton(
                             onClick = {
                                 tempUrl = SupportedSchool.TCSSH.baseUrl
                                 tempCode = SupportedSchool.TCSSH.code
@@ -936,7 +942,7 @@ fun LoginScreen(
                         ) {
                             Text("臺中二中", fontSize = 12.sp)
                         }
-                        FilledTonalButton(
+                        GlassTonalButton(
                             onClick = {
                                 tempUrl = SupportedSchool.SSSH.baseUrl
                                 tempCode = SupportedSchool.SSSH.code
@@ -965,7 +971,7 @@ fun LoginScreen(
                 }
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         onUpdateServerConfig(tempUrl, tempCode)
                         showServerConfigDialog = false

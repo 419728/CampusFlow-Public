@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassButton
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -311,7 +314,7 @@ fun AppUpdateSettingsSubScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Button(
+                GlassButton(
                     onClick = onCheckNow,
                     enabled = !updateState.isCheckingUpdate,
                     modifier = Modifier
@@ -629,7 +632,7 @@ fun AppUpdateAvailableDialog(
         confirmButton = {
             when {
                 updateState.isDownloadingApk -> {
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onCancelDownload,
                         modifier = Modifier.testTag("cancel_apk_download_button")
                     ) {
@@ -637,7 +640,7 @@ fun AppUpdateAvailableDialog(
                     }
                 }
                 downloadedFile != null && needsInstallPermissionPrompt -> {
-                    Button(
+                    GlassButton(
                         onClick = {
                             context.startActivity(AppUpdateManager.createUnknownSourcesSettingsIntent(context))
                             needsInstallPermissionPrompt = false
@@ -648,7 +651,7 @@ fun AppUpdateAvailableDialog(
                     }
                 }
                 downloadedFile != null -> {
-                    Button(
+                    GlassButton(
                         onClick = { launchInstaller(downloadedFile) },
                         modifier = Modifier.testTag("install_downloaded_apk_button")
                     ) {
@@ -656,7 +659,7 @@ fun AppUpdateAvailableDialog(
                     }
                 }
                 else -> {
-                    Button(
+                    GlassButton(
                         onClick = {
                             onStartDownload { file -> launchInstaller(file) }
                         },

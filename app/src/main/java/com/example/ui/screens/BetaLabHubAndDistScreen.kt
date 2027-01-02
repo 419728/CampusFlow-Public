@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassButton
+
 import android.app.Activity
 import android.content.Intent
 import android.widget.Toast
@@ -436,7 +438,7 @@ fun GroupDistributionLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .testTag("dist_semester_selector"),
                             singleLine = true
                         )
@@ -489,7 +491,7 @@ fun GroupDistributionLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .testTag("dist_exam_selector"),
                             singleLine = true
                         )
@@ -569,7 +571,7 @@ fun GroupDistributionLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .testTag("dist_dept_selector"),
                             singleLine = true
                         )
@@ -739,7 +741,7 @@ fun GroupDistributionLabSubScreen(
                 distState.effectiveDeptCode.isNotBlank() &&
                 (distState.optionalFormat != ExamReportFormat.CUSTOM || distState.customFormatText.isNotBlank())
 
-            Button(
+            GlassButton(
                 onClick = onExportReport,
                 enabled = canExport,
                 modifier = Modifier

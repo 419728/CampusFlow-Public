@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassTonalButton
+import com.example.ui.components.GlassButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -230,7 +233,7 @@ fun CalendarScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                FilledTonalButton(
+                                GlassTonalButton(
                                     onClick = {
                                         editingSubscription = null
                                         showEditDialog = true
@@ -246,7 +249,7 @@ fun CalendarScreen(
                                 }
 
                                 if (subscriptions.isNotEmpty()) {
-                                    Button(
+                                    GlassButton(
                                         onClick = onSyncAllSubscriptions,
                                         enabled = enabledSubCount > 0 && !uiState.isSyncingCalendar,
                                         modifier = Modifier
@@ -392,7 +395,7 @@ fun CalendarScreen(
                             }
                         }
 
-                        FilledTonalButton(
+                        GlassTonalButton(
                             onClick = { onSelectDate(todayKey) },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
@@ -1019,7 +1022,7 @@ private fun ICalSubscriptionEditDialog(
             }
         },
         confirmButton = {
-            Button(
+            GlassButton(
                 onClick = {
                     onSaveAndSync(
                         initial?.id,

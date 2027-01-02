@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassTonalButton
+import com.example.ui.components.GlassButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -474,7 +478,7 @@ fun MorningNotificationSubScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = { showTimePickerDialog = true },
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
@@ -558,7 +562,7 @@ fun MorningNotificationSubScreen(
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onPreviewMorningNotif,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -592,7 +596,7 @@ fun MorningNotificationSubScreen(
                 }
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         onSetMorningTime(timePickerState.hour, timePickerState.minute)
                         showTimePickerDialog = false
@@ -725,7 +729,7 @@ fun CalendarNotificationSubScreen(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onPreviewCalendarNotif,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -821,7 +825,7 @@ fun CalendarNotificationSubScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onShowCalendarLogs,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1158,7 +1162,7 @@ fun ScoreNotificationSubScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onTriggerTest,
                         modifier = Modifier
                             .weight(1f)
@@ -1171,7 +1175,7 @@ fun ScoreNotificationSubScreen(
                         Text("即時檢查測試", fontSize = 12.sp)
                     }
 
-                    Button(
+                    GlassButton(
                         onClick = onShowLogs,
                         modifier = Modifier
                             .weight(1f)

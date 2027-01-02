@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassButton
+
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -268,7 +271,7 @@ fun TimetableScreen(
 
                             Spacer(modifier = Modifier.height(20.dp))
 
-                            Button(
+                            GlassButton(
                                 onClick = onSyncFromSchool,
                                 enabled = !uiState.isLoadingTimetable,
                                 modifier = Modifier
@@ -282,7 +285,7 @@ fun TimetableScreen(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            OutlinedButton(
+                            GlassOutlinedButton(
                                 onClick = {
                                     // Initialize an empty weekly timetable to allow manual editing
                                     val emptyTable = WeeklyTimetable(
@@ -729,7 +732,7 @@ private fun EditLessonDialog(
             }
         },
         confirmButton = {
-            Button(
+            GlassButton(
                 onClick = {
                     onSave(
                         LessonItem(
@@ -864,7 +867,7 @@ fun TimetableDiagnosticDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onForceSyncCurrentDate) {
+            GlassButton(onClick = onForceSyncCurrentDate) {
                 Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text("重新以今日日期同步")

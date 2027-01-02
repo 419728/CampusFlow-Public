@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -353,7 +355,7 @@ fun InitialOnboardingScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Button(
+            GlassButton(
                 onClick = {
                     onComplete(
                         useWeighted,

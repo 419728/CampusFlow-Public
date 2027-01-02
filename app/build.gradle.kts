@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.campusflow_public.kxvp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
-    versionName = "1.1.0"
+    versionCode = 10000
+    versionName = "2.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -148,6 +148,12 @@ dependencies {
   implementation(libs.androidx.security.crypto)
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.work.runtime.ktx)
+  implementation(libs.miuix.ui)
+  implementation(libs.miuix.preference)
+  implementation(libs.miuix.blur)
+  implementation(libs.miuix.squircle)
+  implementation(libs.miuix.glass)
+  implementation(libs.miuix.icons.symbol)
 
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)

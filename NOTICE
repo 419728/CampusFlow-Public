@@ -33,6 +33,19 @@ All adapted portions were rewritten in Kotlin/OkHttp for Android and
 remain licensed under GPL-2.0-only in compliance with the upstream license.
 
 ------------------------------------------------------------------------
+UI Framework & Liquid Glass Attribution
+------------------------------------------------------------------------
+
+The V2.0.0 user interface theme, floating liquid glass bottom navigation
+bar, glass navigation rail, segmented tab rows, cards, and liquid glass
+buttons use Miuix:
+
+  Miuix
+  Repository: https://github.com/compose-miuix-ui/miuix
+  Coordinates: top.yukonga.miuix.kmp:* (0.9.5-rc08)
+  License: Apache License 2.0
+
+------------------------------------------------------------------------
 Non-Affiliation & Trademark Notice
 ------------------------------------------------------------------------
 

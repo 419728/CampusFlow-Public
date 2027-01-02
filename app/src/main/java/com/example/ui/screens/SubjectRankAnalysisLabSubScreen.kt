@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -434,7 +436,7 @@ fun SubjectRankAnalysisLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(
                             expanded = semeMenuExpanded,
@@ -470,7 +472,7 @@ fun SubjectRankAnalysisLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(
                             expanded = examMenuExpanded,
@@ -492,7 +494,7 @@ fun SubjectRankAnalysisLabSubScreen(
                         selectorState.selectedSemester != null &&
                         selectorState.selectedExam != null
 
-                    Button(
+                    GlassButton(
                         onClick = {
                             val seme = selectorState.selectedSemester
                             val exam = selectorState.selectedExam

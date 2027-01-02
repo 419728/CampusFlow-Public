@@ -3,7 +3,7 @@
 學伴是一款以 Kotlin 和 Jetpack Compose 開發的 Android 校園工具，協助學生在手機上查看校務資料、管理課表與行程，並收到提醒。
 
 [![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/Version-V1.1.0-informational)
+![Version](https://img.shields.io/badge/Version-V2.0.0-informational)
 ![Android](https://img.shields.io/badge/Android-7.0%2B-green)
 
 ## 主要功能
@@ -53,7 +53,7 @@ cd CampusFlow-Public
 
 本專案依 **GNU General Public License v2.0 only（`GPL-2.0-only`）** 授權。簡單來說，你可以使用、修改及再散布本專案，但散布時須遵守 GPL v2 的條款。本專案不提供任何明示或默示的擔保。授權全文請見 [`LICENSE`](LICENSE)；本專案採用 v2 only 的聲明及來源致謝請見 [`NOTICE`](NOTICE)。
 
-校務系統 API 串接部分參考並以 Kotlin / OkHttp 改寫自 [tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)，其授權為 GPL v2。第三方套件、字型與素材的授權資訊請見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+校務系統 API 串接部分參考並以 Kotlin / OkHttp 改寫自 [tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)，其授權為 GPL v2。整體使用者介面、主題與液體玻璃（Liquid Glass）導航列／按鈕元件採用 [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（`top.yukonga.miuix.kmp`，Apache License 2.0）。第三方套件、字型與素材的授權資訊請見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 ## 貢獻與安全回報
 

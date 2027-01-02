@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassTonalButton
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -197,7 +200,7 @@ fun HelpGuideSubScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = { openAppNotificationSettings(context) },
                         modifier = Modifier
                             .weight(1f)
@@ -210,7 +213,7 @@ fun HelpGuideSubScreen(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("系統通知設定", fontSize = 12.sp)
                     }
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onRunDiagnostics,
                         enabled = !uiState.isRunningDiagnostics,
                         modifier = Modifier
@@ -299,7 +302,7 @@ fun HelpGuideSubScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            FilledTonalButton(
+            GlassTonalButton(
                 onClick = onOpenNotifications,
                 modifier = Modifier
                     .weight(1f)
@@ -310,7 +313,7 @@ fun HelpGuideSubScreen(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("通知設定", fontSize = 13.sp)
             }
-            FilledTonalButton(
+            GlassTonalButton(
                 onClick = onOpenReadme,
                 modifier = Modifier
                     .weight(1f)

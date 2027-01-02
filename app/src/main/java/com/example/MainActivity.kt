@@ -40,7 +40,15 @@ import com.example.ui.screens.*
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.viewmodel.AppTab
 import com.example.ui.viewmodel.BiometricAction
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
+import com.example.ui.components.LiquidGlassAmbientCanvas
+import com.example.ui.components.LiquidGlassButton
+import com.example.ui.components.LiquidGlassButtonStyle
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassPillBadge
+import com.example.ui.components.LocalAppBackdrop
 import com.example.ui.viewmodel.MainViewModel
 import com.example.util.BiometricAuthManager
 import com.example.util.CredentialPasswordHelper
@@ -48,6 +56,16 @@ import com.example.util.GooglePasswordFetchResult
 import com.example.widget.CampusWidgetUpdater
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassNavigationBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassNavigationRail
+import top.yukonga.miuix.kmp.material.GlassDefaults
+import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.ui.graphics.luminance
 
 class MainActivity : FragmentActivity() {
     private val pendingWidgetIntent = MutableStateFlow<Intent?>(null)
@@ -254,134 +272,58 @@ fun MainApp(mainViewModel: MainViewModel) {
             mainViewModel.selectTab(AppTab.TODAY)
         }
 
+        val contentBackdrop = rememberLayerBackdrop()
+        val isDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
+        val glassStyle = GlassDefaults.style(isDark)
+        val glassStroke = GlassEdgeStrokes.forTheme(isDark)
+        val tabs = remember { AppTab.entries }
+        val selectedTabIndex = tabs.indexOf(uiState.activeTab).coerceAtLeast(0)
+        val navItems = remember(uiState.activeTab) {
+            listOf(
+                GlassNavigationItem(
+                    icon = if (uiState.activeTab == AppTab.TODAY) Icons.Default.Today else Icons.Outlined.Today,
+                    label = "今日",
+                    contentDescription = "今日總覽"
+                ),
+                GlassNavigationItem(
+                    icon = if (uiState.activeTab == AppTab.SCHEDULE) Icons.Default.CalendarMonth else Icons.Outlined.CalendarMonth,
+                    label = "課表",
+                    contentDescription = "課表行事曆"
+                ),
+                GlassNavigationItem(
+                    icon = if (uiState.activeTab == AppTab.ACADEMICS) Icons.Default.School else Icons.Outlined.School,
+                    label = "成績",
+                    contentDescription = "成績獎懲"
+                ),
+                GlassNavigationItem(
+                    icon = if (uiState.activeTab == AppTab.SETTINGS) Icons.Default.Tune else Icons.Outlined.Tune,
+                    label = "設定",
+                    contentDescription = "設定"
+                )
+            )
+        }
+
+        CompositionLocalProvider(LocalAppBackdrop provides contentBackdrop) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val useNavRail = maxWidth >= 600.dp
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                if (useNavRail) {
-                    NavigationRail(
-                        modifier = Modifier.testTag("main_nav_rail"),
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        NavigationRailItem(
-                            selected = uiState.activeTab == AppTab.TODAY,
-                            onClick = { mainViewModel.selectTab(AppTab.TODAY) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (uiState.activeTab == AppTab.TODAY) Icons.Default.Today else Icons.Outlined.Today,
-                                    contentDescription = "今日總覽"
-                                )
-                            },
-                            label = { Text("今日") },
-                            modifier = Modifier.testTag("nav_today_tab")
+            LiquidGlassAmbientCanvas(modifier = Modifier.fillMaxSize()) {
+                // Full-bleed content layer recorded for real-time Miuix liquid glass blur & refraction
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .layerBackdrop(contentBackdrop)
+                        .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
+                        .padding(
+                            start = if (useNavRail) 84.dp else 0.dp,
+                            bottom = 0.dp
                         )
-                        NavigationRailItem(
-                            selected = uiState.activeTab == AppTab.SCHEDULE,
-                            onClick = { mainViewModel.selectTab(AppTab.SCHEDULE) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (uiState.activeTab == AppTab.SCHEDULE) Icons.Default.CalendarMonth else Icons.Outlined.CalendarMonth,
-                                    contentDescription = "課表行事曆"
-                                )
-                            },
-                            label = { Text("課表") },
-                            modifier = Modifier.testTag("nav_schedule_tab")
-                        )
-                        NavigationRailItem(
-                            selected = uiState.activeTab == AppTab.ACADEMICS,
-                            onClick = { mainViewModel.selectTab(AppTab.ACADEMICS) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (uiState.activeTab == AppTab.ACADEMICS) Icons.Default.School else Icons.Outlined.School,
-                                    contentDescription = "成績獎懲"
-                                )
-                            },
-                            label = { Text("成績") },
-                            modifier = Modifier.testTag("nav_academics_tab")
-                        )
-                        NavigationRailItem(
-                            selected = uiState.activeTab == AppTab.SETTINGS,
-                            onClick = { mainViewModel.selectTab(AppTab.SETTINGS) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (uiState.activeTab == AppTab.SETTINGS) Icons.Default.Tune else Icons.Outlined.Tune,
-                                    contentDescription = "設定"
-                                )
-                            },
-                            label = { Text("設定") },
-                            modifier = Modifier.testTag("nav_settings_tab")
-                        )
-                    }
-                }
-
-                Scaffold(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    bottomBar = {
-                        if (!useNavRail) {
-                            NavigationBar(
-                                modifier = Modifier.testTag("main_bottom_nav"),
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ) {
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == AppTab.TODAY,
-                                    onClick = { mainViewModel.selectTab(AppTab.TODAY) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (uiState.activeTab == AppTab.TODAY) Icons.Default.Today else Icons.Outlined.Today,
-                                            contentDescription = "今日總覽"
-                                        )
-                                    },
-                                    label = { Text("今日總覽") },
-                                    modifier = Modifier.testTag("nav_today_tab")
-                                )
-
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == AppTab.SCHEDULE,
-                                    onClick = { mainViewModel.selectTab(AppTab.SCHEDULE) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (uiState.activeTab == AppTab.SCHEDULE) Icons.Default.CalendarMonth else Icons.Outlined.CalendarMonth,
-                                            contentDescription = "課表行事曆"
-                                        )
-                                    },
-                                    label = { Text("課表行事曆") },
-                                    modifier = Modifier.testTag("nav_schedule_tab")
-                                )
-
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == AppTab.ACADEMICS,
-                                    onClick = { mainViewModel.selectTab(AppTab.ACADEMICS) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (uiState.activeTab == AppTab.ACADEMICS) Icons.Default.School else Icons.Outlined.School,
-                                            contentDescription = "成績獎懲"
-                                        )
-                                    },
-                                    label = { Text("成績獎懲") },
-                                    modifier = Modifier.testTag("nav_academics_tab")
-                                )
-
-                                NavigationBarItem(
-                                    selected = uiState.activeTab == AppTab.SETTINGS,
-                                    onClick = { mainViewModel.selectTab(AppTab.SETTINGS) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (uiState.activeTab == AppTab.SETTINGS) Icons.Default.Tune else Icons.Outlined.Tune,
-                                            contentDescription = "設定"
-                                        )
-                                    },
-                                    label = { Text("設定") },
-                                    modifier = Modifier.testTag("nav_settings_tab")
-                                )
-                            }
-                        }
-                    }
-                ) { innerPadding ->
+                ) {
+                    val bottomSpacer = if (useNavRail) 0.dp else 88.dp
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(innerPadding)
+                            .padding(bottom = bottomSpacer)
                     ) {
                         when (uiState.activeTab) {
                             AppTab.TODAY -> TodayScreen(
@@ -533,6 +475,43 @@ fun MainApp(mainViewModel: MainViewModel) {
                         }
                     }
                 }
+
+                // Floating Miuix Liquid Glass Navigation Bar (phone) or Navigation Rail (tablet)
+                if (useNavRail) {
+                    GlassNavigationRail(
+                        items = navItems,
+                        selectedIndex = selectedTabIndex,
+                        onSelect = { idx -> mainViewModel.selectTab(tabs[idx]) },
+                        backdrop = contentBackdrop,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .testTag("main_nav_rail"),
+                        style = glassStyle,
+                        stroke = glassStroke
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        GlassNavigationBar(
+                            items = navItems,
+                            selectedIndex = selectedTabIndex,
+                            onSelect = { idx -> mainViewModel.selectTab(tabs[idx]) },
+                            backdrop = contentBackdrop,
+                            modifier = Modifier
+                                .widthIn(max = GlassNavigationBarDefaults.maxWidth(navItems.size))
+                                .testTag("main_bottom_nav"),
+                            style = glassStyle,
+                            stroke = glassStroke,
+                            selectedColor = MiuixTheme.colorScheme.primary,
+                            unselectedColor = MiuixTheme.colorScheme.onBackground.copy(alpha = 0.72f)
+                        )
+                    }
+                }
             }
 
             // Toast feedback for sync status
@@ -563,6 +542,7 @@ fun MainApp(mainViewModel: MainViewModel) {
         }
     }
     }
+    }
 
     // Public GitHub Release Update Available Dialog (available both logged in and in guest Help & About)
     if (uiState.appUpdate.showUpdateDialog && uiState.appUpdate.availableRelease != null && !uiState.isBiometricLockActive) {
@@ -585,11 +565,10 @@ fun SecurityLockOverlay(
 ) {
     var showLogoutConfirm by remember { mutableStateOf(false) }
 
-    Surface(
+    LiquidGlassAmbientCanvas(
         modifier = Modifier
             .fillMaxSize()
-            .testTag("security_lock_overlay"),
-        color = MaterialTheme.colorScheme.background
+            .testTag("security_lock_overlay")
     ) {
         Column(
             modifier = Modifier
@@ -600,39 +579,33 @@ fun SecurityLockOverlay(
         ) {
             Box(
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(92.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Fingerprint,
                     contentDescription = "安全鎖定",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(52.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-            ) {
-                Text(
-                    text = "每 7 天定期身分校驗",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-            }
+            LiquidGlassPillBadge(
+                text = "每 7 天定期身分校驗",
+                containerColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.14f),
+                contentColor = MiuixTheme.colorScheme.primary
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = "安全驗證保護中",
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MiuixTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
 
@@ -641,16 +614,15 @@ fun SecurityLockOverlay(
             Text(
                 text = "為確保為本人操作並保護您的校務成績隱私，每 7 天需校驗指紋、人臉或手機密碼方可查閱。",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MiuixTheme.colorScheme.onBackgroundVariant,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+            LiquidGlassCard(
+                cornerRadius = 18.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -660,7 +632,7 @@ fun SecurityLockOverlay(
                     Icon(
                         imageVector = Icons.Default.School,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -668,12 +640,12 @@ fun SecurityLockOverlay(
                         Text(
                             text = schoolName,
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MiuixTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "已登入學號：$studentId",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MiuixTheme.colorScheme.onBackgroundVariant
                         )
                     }
                 }
@@ -681,13 +653,13 @@ fun SecurityLockOverlay(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            Button(
+            LiquidGlassButton(
                 onClick = onUnlock,
+                style = LiquidGlassButtonStyle.PRIMARY,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
                     .testTag("security_lock_unlock_button"),
-                shape = RoundedCornerShape(14.dp)
+                minHeight = 52.dp
             ) {
                 Icon(
                     imageVector = Icons.Default.Fingerprint,
@@ -700,13 +672,13 @@ fun SecurityLockOverlay(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
+            LiquidGlassButton(
                 onClick = { showLogoutConfirm = true },
+                style = LiquidGlassButtonStyle.OUTLINED,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
                     .testTag("security_lock_logout_button"),
-                shape = RoundedCornerShape(14.dp)
+                minHeight = 48.dp
             ) {
                 Icon(
                     imageVector = Icons.Default.Logout,

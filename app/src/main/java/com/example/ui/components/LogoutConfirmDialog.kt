@@ -28,6 +28,7 @@ import com.example.ui.theme.ScoreFailContainer
 import com.example.ui.theme.ScoreFailRed
 import com.example.ui.theme.ScorePassContainer
 import com.example.ui.theme.ScorePassGreen
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * Secondary confirmation dialog displayed before logging out of the school account.
@@ -199,17 +200,13 @@ fun LogoutConfirmDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Button(
+                LiquidGlassButton(
                     onClick = onConfirmLogout,
+                    style = LiquidGlassButtonStyle.DANGER,
+                    minHeight = 48.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("logout_confirm_button"),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ScoreFailRed,
-                        contentColor = Color.White
-                    )
+                        .testTag("logout_confirm_button")
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Logout,
@@ -226,13 +223,13 @@ fun LogoutConfirmDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedButton(
+                LiquidGlassButton(
                     onClick = onDismiss,
+                    style = LiquidGlassButtonStyle.OUTLINED,
+                    minHeight = 46.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp)
-                        .testTag("logout_confirm_cancel_button"),
-                    shape = RoundedCornerShape(12.dp)
+                        .testTag("logout_confirm_cancel_button")
                 ) {
                     Text(
                         text = "取消，返回應用程式",

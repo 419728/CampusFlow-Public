@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassOutlinedButton
+import com.example.ui.components.GlassTonalButton
+import com.example.ui.components.GlassButton
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -908,8 +912,8 @@ private fun ProfileMainMenu(
             }
         }
 
-        // Logout Button (triggers secondary confirmation dialog)
-        Button(
+        // Logout GlassButton(triggers secondary confirmation dialog)
+        GlassButton(
             onClick = onLogout,
             modifier = Modifier
                 .fillMaxWidth()
@@ -1149,7 +1153,7 @@ private fun SecuritySettingsSubScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onShowPasswordSyncDialog,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1162,7 +1166,7 @@ private fun SecuritySettingsSubScreen(
                         Text("變更或更新校務密碼")
                     }
                 } else {
-                    Button(
+                    GlassButton(
                         onClick = onSyncPassword,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1174,7 +1178,7 @@ private fun SecuritySettingsSubScreen(
                         Text("一鍵同步當前登入密碼")
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = onShowPasswordSyncDialog,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1394,7 +1398,7 @@ private fun CacheSyncSettingsSubScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Button(
+                GlassButton(
                     onClick = onManualSync,
                     enabled = !uiState.isManualSyncing,
                     modifier = Modifier
@@ -1444,7 +1448,7 @@ private fun CacheSyncSettingsSubScreen(
                     )
                 }
 
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onRefreshWidgets,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1457,7 +1461,7 @@ private fun CacheSyncSettingsSubScreen(
                     Text("立即重新整理所有桌面小工具")
                 }
 
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = { showClearCacheConfirm = true },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1488,7 +1492,7 @@ private fun CacheSyncSettingsSubScreen(
                 Text("將會清除本機的成績、課表、獎懲缺曠與報表分析快取。\n您的登入憑證、待辦清單、iCal 行事曆訂閱與偏好設定都會完整保留，之後可隨時重新同步。")
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         showClearCacheConfirm = false
                         onClearCachedData()
@@ -1630,7 +1634,7 @@ private fun SystemLogsSubScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedButton(
+            GlassOutlinedButton(
                 onClick = onRefreshLogs,
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
@@ -1644,7 +1648,7 @@ private fun SystemLogsSubScreen(
                 Text("重新整理", fontSize = 12.sp)
             }
 
-            OutlinedButton(
+            GlassOutlinedButton(
                 onClick = {
                     val exportText = onGetExportText()
                     clipboardManager.setText(AnnotatedString(exportText))
@@ -1666,7 +1670,7 @@ private fun SystemLogsSubScreen(
                 Text("複製匯出", fontSize = 12.sp)
             }
 
-            OutlinedButton(
+            GlassOutlinedButton(
                 onClick = { showClearConfirm = true },
                 enabled = uiState.systemLogs.isNotEmpty(),
                 shape = RoundedCornerShape(10.dp),
@@ -1753,7 +1757,7 @@ private fun SystemLogsSubScreen(
             title = { Text("清除所有系統日誌") },
             text = { Text("確定要清空所有通知、連線同步與流量攔截稽核紀錄嗎？此動作無法復原。") },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         onClearLogs()
                         showClearConfirm = false
@@ -2010,7 +2014,7 @@ private fun ServerConnectionSettingsSubScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                OutlinedButton(
+                GlassOutlinedButton(
                     onClick = onShowServerConfig,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2054,7 +2058,7 @@ private fun ServerConnectionSettingsSubScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 19.sp
                 )
-                Button(
+                GlassButton(
                     onClick = onRunDiagnostics,
                     enabled = !uiState.isRunningDiagnostics,
                     modifier = Modifier
@@ -2156,7 +2160,7 @@ internal fun SettingsNetworkDiagnosticDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) {
+            GlassButton(onClick = onDismiss) {
                 Text("了解並關閉")
             }
         }
@@ -2247,7 +2251,7 @@ fun ServerConfigDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = {
                             tempUrl = SupportedSchool.TCFSH.baseUrl
                             tempCode = SupportedSchool.TCFSH.code
@@ -2256,7 +2260,7 @@ fun ServerConfigDialog(
                     ) {
                         Text("臺中一中", fontSize = 12.sp)
                     }
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = {
                             tempUrl = SupportedSchool.TCGS.baseUrl
                             tempCode = SupportedSchool.TCGS.code
@@ -2270,7 +2274,7 @@ fun ServerConfigDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = {
                             tempUrl = SupportedSchool.TCSSH.baseUrl
                             tempCode = SupportedSchool.TCSSH.code
@@ -2279,7 +2283,7 @@ fun ServerConfigDialog(
                     ) {
                         Text("臺中二中", fontSize = 12.sp)
                     }
-                    FilledTonalButton(
+                    GlassTonalButton(
                         onClick = {
                             tempUrl = SupportedSchool.SSSH.baseUrl
                             tempCode = SupportedSchool.SSSH.code
@@ -2306,7 +2310,7 @@ fun ServerConfigDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(tempUrl, tempCode) }) {
+            GlassButton(onClick = { onSave(tempUrl, tempCode) }) {
                 Text("儲存端點")
             }
         },
@@ -2407,7 +2411,7 @@ fun PasswordSyncDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                GlassButton(
                     onClick = { if (password.isNotBlank()) onUpdatePassword(password.trim(), true) },
                     enabled = password.isNotBlank() && !uiState.isUpdatingPassword,
                     modifier = Modifier
@@ -2433,7 +2437,7 @@ fun PasswordSyncDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
+                    GlassOutlinedButton(
                         onClick = { if (password.isNotBlank()) onUpdatePassword(password.trim(), false) },
                         enabled = password.isNotBlank() && !uiState.isUpdatingPassword,
                         modifier = Modifier
@@ -2498,7 +2502,7 @@ fun ExamDateEditDialog(
             }
         },
         confirmButton = {
-            Button(
+            GlassButton(
                 onClick = {
                     val updated = when (examId) {
                         1 -> currentConfig.copy(exam1 = currentConfig.exam1.copy(dateString = dateText.trim()))

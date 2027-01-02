@@ -10,10 +10,17 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AppThemeMode
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
+
+val LocalIsDarkTheme = compositionLocalOf { false }
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF60A5FA),
@@ -65,12 +72,56 @@ private val CampusFlowLightColorScheme = lightColorScheme(
     errorContainer = ScoreFailContainer
 )
 
+private val CampusFlowMiuixLightColors = miuixLightColorScheme(
+    primary = TcfshBlueAccent,
+    onPrimary = Color.White,
+    primaryVariant = TcfshNavyPrimary,
+    onPrimaryVariant = Color(0xFFDBEAFE),
+    primaryContainer = Color(0xFFE0EBFF),
+    onPrimaryContainer = TcfshNavyPrimary,
+    secondary = SurfaceVariantLight,
+    onSecondary = TextPrimaryLight,
+    secondaryContainer = Color(0xFFE8EEF8),
+    onSecondaryContainer = TextSecondaryLight,
+    tertiaryContainer = CampusTealContainer,
+    onTertiaryContainer = Color(0xFF0F766E),
+    background = SurfaceLight,
+    onBackground = TextPrimaryLight,
+    onBackgroundVariant = TextSecondaryLight,
+    surface = SurfaceCardLight,
+    onSurface = TextPrimaryLight,
+    error = ScoreFailRed,
+    errorContainer = ScoreFailContainer
+)
+
+private val CampusFlowMiuixDarkColors = miuixDarkColorScheme(
+    primary = Color(0xFF60A5FA),
+    onPrimary = Color(0xFF002244),
+    primaryVariant = Color(0xFF3B82F6),
+    onPrimaryVariant = Color(0xFFDBEAFE),
+    primaryContainer = TcfshNavyContainer,
+    onPrimaryContainer = Color(0xFFDBEAFE),
+    secondary = SurfaceVariantDark,
+    onSecondary = TextPrimaryDark,
+    secondaryContainer = Color(0xFF1B2740),
+    onSecondaryContainer = TextSecondaryDark,
+    tertiaryContainer = Color(0xFF115E59),
+    onTertiaryContainer = Color(0xFFCCFBF1),
+    background = SurfaceDark,
+    onBackground = TextPrimaryDark,
+    onBackgroundVariant = TextSecondaryDark,
+    surface = SurfaceCardDark,
+    onSurface = TextPrimaryDark,
+    error = ScoreFailRed,
+    errorContainer = Color(0xFF7F1D1D)
+)
+
 val CampusFlowShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 @Composable
@@ -93,10 +144,16 @@ fun MyApplicationTheme(
         else -> CampusFlowLightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = CampusFlowShapes,
-        content = content
-    )
+    val miuixColors = if (darkTheme) CampusFlowMiuixDarkColors else CampusFlowMiuixLightColors
+
+    CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
+        MiuixTheme(colors = miuixColors) {
+            MaterialTheme(
+                colorScheme = colorScheme,
+                typography = Typography,
+                shapes = CampusFlowShapes,
+                content = content
+            )
+        }
+    }
 }

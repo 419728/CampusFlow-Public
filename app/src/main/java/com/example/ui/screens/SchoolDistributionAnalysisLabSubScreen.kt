@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -257,7 +259,7 @@ fun SchoolDistributionAnalysisLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .testTag("lab_default_dept_dropdown")
                         )
                         ExposedDropdownMenu(
@@ -298,7 +300,7 @@ fun SchoolDistributionAnalysisLabSubScreen(
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
-                            Button(
+                            GlassButton(
                                 onClick = {
                                     onSetDefaultDept(customDefaultDeptText.trim().ifEmpty { "0" })
                                     showCustomDeptRow = false
@@ -349,7 +351,7 @@ fun SchoolDistributionAnalysisLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(
                             expanded = semeMenuExpanded,
@@ -386,7 +388,7 @@ fun SchoolDistributionAnalysisLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(
                             expanded = examMenuExpanded,
@@ -419,7 +421,7 @@ fun SchoolDistributionAnalysisLabSubScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(
                             expanded = singleRunDeptMenuExpanded,
@@ -441,7 +443,7 @@ fun SchoolDistributionAnalysisLabSubScreen(
                         selectorState.selectedSemester != null &&
                         selectorState.selectedExam != null
 
-                    Button(
+                    GlassButton(
                         onClick = {
                             val seme = selectorState.selectedSemester
                             val exam = selectorState.selectedExam
