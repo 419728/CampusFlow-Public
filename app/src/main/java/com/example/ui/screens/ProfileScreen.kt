@@ -88,6 +88,8 @@ fun ProfileScreen(
     uiState: MainUiState,
     onLogout: () -> Unit,
     onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetUiTheme: (AppUiTheme) -> Unit = {},
+    onSetM3DynamicColor: (Boolean) -> Unit = {},
     onUpdateServerConfig: (String, String) -> Unit,
     onToggleMorningNotif: (Boolean) -> Unit = {},
     onSetMorningTime: (Int, Int) -> Unit = { _, _ -> },
@@ -516,7 +518,9 @@ fun ProfileScreen(
                 ProfileSubScreen.APPEARANCE -> {
                     AppearanceSettingsSubScreen(
                         uiState = uiState,
-                        onSetThemeMode = onSetThemeMode
+                        onSetThemeMode = onSetThemeMode,
+                        onSetUiTheme = onSetUiTheme,
+                        onSetM3DynamicColor = onSetM3DynamicColor
                     )
                 }
                 ProfileSubScreen.HELP_GUIDE -> {
@@ -837,7 +841,7 @@ private fun ProfileMainMenu(
             icon = Icons.Default.Palette,
             iconTint = CampusPurple,
             title = "外觀主題",
-            subtitle = "目前使用：${uiState.themeMode.title}",
+            subtitle = "目前使用：${uiState.uiTheme.title} · ${uiState.themeMode.title}",
             testTag = "category_appearance",
             onClick = { onNavigate(ProfileSubScreen.APPEARANCE) }
         )
@@ -1871,7 +1875,9 @@ private fun SystemLogItemCard(entry: SystemLogEntry) {
 @Composable
 private fun AppearanceSettingsSubScreen(
     uiState: MainUiState,
-    onSetThemeMode: (AppThemeMode) -> Unit
+    onSetThemeMode: (AppThemeMode) -> Unit,
+    onSetUiTheme: (AppUiTheme) -> Unit,
+    onSetM3DynamicColor: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -1880,6 +1886,128 @@ private fun AppearanceSettingsSubScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        SettingsSectionHeader("介面設計主題")
+
+        Text(
+            text = "可自由切換保留的「Miuix 液體玻璃」與從頭打造的全新「Google Material 3」獨立介面，切換後立即生效並自動儲存。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val uiThemeOptions = listOf(
+            Triple(
+                AppUiTheme.MIUIX_GLASS,
+                Icons.Default.BlurOn,
+                "保留原始 Miuix 液體玻璃主題、毛玻璃導航列與光影折射按鈕"
+            ),
+            Triple(
+                AppUiTheme.MATERIAL_3,
+                Icons.Default.AutoAwesome,
+                "獨立撰寫的全新 Google Material 3 介面，支援動態色彩與 tonal 層次"
+            )
+        )
+
+        uiThemeOptions.forEach { (theme, icon, desc) ->
+            val isSelected = uiState.uiTheme == theme
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("ui_theme_option_${theme.name}")
+                    .clickable { onSetUiTheme(theme) },
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isSelected) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    }
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 2.dp else 1.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = theme.title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = desc,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    RadioButton(
+                        selected = isSelected,
+                        onClick = { onSetUiTheme(theme) }
+                    )
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Material 3 動態色彩（Material You）",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            "在 Google Material 3 主題下從系統桌布擷取色盤"
+                        } else {
+                            "需 Android 12 以上系統；較舊版本使用 Google Blue 色盤"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = uiState.m3DynamicColor,
+                    enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+                    onCheckedChange = onSetM3DynamicColor,
+                    modifier = Modifier.testTag("m3_dynamic_color_switch")
+                )
+            }
+        }
+
+        SettingsSectionHeader("深淺色模式")
+
         Text(
             text = "選擇最適合您的介面色彩模式，設定會立即套用並自動儲存。",
             style = MaterialTheme.typography.bodySmall,

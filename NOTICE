@@ -45,6 +45,18 @@ buttons use Miuix:
   Coordinates: top.yukonga.miuix.kmp:* (0.9.5-rc08)
   License: Apache License 2.0
 
+The optional standalone Google Material 3 user interface theme under
+`app/src/main/java/com/example/ui/material3/` is built from scratch
+independently of Miuix, following Google's Material Design 3 specification
+and Jetpack Compose Material 3:
+
+  Google Material Design 3 (Material You)
+  Design Spec: https://m3.material.io/
+  Jetpack Compose Material 3: https://developer.android.com/develop/ui/compose/designsystems/material3
+  Source: https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/material3/
+  Coordinates: androidx.compose.material3:material3 (via Compose BOM 2026.12.00)
+  License: Apache License 2.0
+
 ------------------------------------------------------------------------
 Non-Affiliation & Trademark Notice
 ------------------------------------------------------------------------

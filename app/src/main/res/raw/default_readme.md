@@ -45,6 +45,8 @@
 本專案以 **GNU General Public License v2.0 only（`GPL-2.0-only`）** 釋出（`Copyright (C) 2026 419728`）。
 
 * 致謝 **[tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)**（`GPL-2.0`）：校務系統 API 串接模組參考並以 Kotlin/OkHttp 改寫自該專案。
+* 原始液體玻璃介面主題採用 **[compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)**（`Apache-2.0`）。
+* 新增之獨立 **Google Material 3** 介面主題依據 Google 官方 **[Material Design 3（Material You）](https://m3.material.io/)** 與 **[Jetpack Compose Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3)**（`androidx.compose.material3:material3`，`Apache-2.0`）打造，可在「設定 → 外觀與主題」自由切換。
 * 本專案已移除各校原始校徽點陣圖，改以原創通用幾何向量圖示呈現。
 
 ---

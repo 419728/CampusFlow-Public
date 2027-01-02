@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.model.AppUiTheme
+import com.example.ui.material3.Material3MainApp
+import com.example.ui.material3.theme.GoogleMaterial3Theme
 import com.example.ui.components.LogoutConfirmDialog
 import com.example.ui.screens.*
 import com.example.ui.theme.MyApplicationTheme
@@ -92,8 +95,20 @@ class MainActivity : FragmentActivity() {
                 }
             }
             val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
-            MyApplicationTheme(themeMode = uiState.themeMode) {
-                MainApp(mainViewModel = mainViewModel)
+            when (uiState.uiTheme) {
+                AppUiTheme.MIUIX_GLASS -> {
+                    MyApplicationTheme(themeMode = uiState.themeMode) {
+                        MainApp(mainViewModel = mainViewModel)
+                    }
+                }
+                AppUiTheme.MATERIAL_3 -> {
+                    GoogleMaterial3Theme(
+                        themeMode = uiState.themeMode,
+                        dynamicColor = uiState.m3DynamicColor
+                    ) {
+                        Material3MainApp(mainViewModel = mainViewModel)
+                    }
+                }
             }
         }
     }
@@ -381,6 +396,8 @@ fun MainApp(mainViewModel: MainViewModel) {
                                 uiState = uiState,
                                 onLogout = mainViewModel::logout,
                                 onSetThemeMode = mainViewModel::setThemeMode,
+                                onSetUiTheme = mainViewModel::setUiTheme,
+                                onSetM3DynamicColor = mainViewModel::setM3DynamicColor,
                                 onUpdateServerConfig = mainViewModel::updateServerConfig,
                                 onToggleMorningNotif = mainViewModel::setMorningCourseNotifEnabled,
                                 onSetMorningTime = mainViewModel::setMorningCourseNotifTime,

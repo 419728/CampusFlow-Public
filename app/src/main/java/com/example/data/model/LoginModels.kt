@@ -39,6 +39,11 @@ enum class AppThemeMode(val title: String) {
     DARK("深色模式")
 }
 
+enum class AppUiTheme(val title: String, val shortTitle: String) {
+    MIUIX_GLASS("Miuix 液體玻璃", "Miuix"),
+    MATERIAL_3("Google Material 3", "Material 3")
+}
+
 data class ValidateCodeInfo(
     val pictureSrc: String,
     val rawBytes: ByteArray? = null

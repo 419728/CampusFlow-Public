@@ -132,6 +132,18 @@ class ExampleRobolectricTest {
 
         repository.themeMode = AppThemeMode.SYSTEM
         assertEquals(AppThemeMode.SYSTEM, repository.themeMode)
+
+        assertEquals(AppUiTheme.MIUIX_GLASS, repository.uiTheme)
+        repository.uiTheme = AppUiTheme.MATERIAL_3
+        assertEquals(AppUiTheme.MATERIAL_3, repository.uiTheme)
+        repository.uiTheme = AppUiTheme.MIUIX_GLASS
+        assertEquals(AppUiTheme.MIUIX_GLASS, repository.uiTheme)
+
+        assertTrue(repository.m3DynamicColor)
+        repository.m3DynamicColor = false
+        assertFalse(repository.m3DynamicColor)
+        repository.m3DynamicColor = true
+        assertTrue(repository.m3DynamicColor)
     }
 
     @Test

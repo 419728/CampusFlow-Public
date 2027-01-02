@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AppThemeMode
+import com.example.data.model.AppUiTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
@@ -146,7 +147,10 @@ fun MyApplicationTheme(
 
     val miuixColors = if (darkTheme) CampusFlowMiuixDarkColors else CampusFlowMiuixLightColors
 
-    CompositionLocalProvider(LocalIsDarkTheme provides darkTheme) {
+    CompositionLocalProvider(
+        LocalAppUiTheme provides AppUiTheme.MIUIX_GLASS,
+        LocalIsDarkTheme provides darkTheme
+    ) {
         MiuixTheme(colors = miuixColors) {
             MaterialTheme(
                 colorScheme = colorScheme,

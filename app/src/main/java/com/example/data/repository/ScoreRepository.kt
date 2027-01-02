@@ -269,6 +269,25 @@ class ScoreRepository(context: Context) {
             prefs.edit().putString("app_theme_mode", value.name).apply()
         }
 
+    var uiTheme: AppUiTheme
+        get() {
+            val name = prefs.getString("app_ui_theme", AppUiTheme.MIUIX_GLASS.name) ?: AppUiTheme.MIUIX_GLASS.name
+            return try {
+                AppUiTheme.valueOf(name)
+            } catch (_: Exception) {
+                AppUiTheme.MIUIX_GLASS
+            }
+        }
+        set(value) {
+            prefs.edit().putString("app_ui_theme", value.name).apply()
+        }
+
+    var m3DynamicColor: Boolean
+        get() = prefs.getBoolean("app_m3_dynamic_color", true)
+        set(value) {
+            prefs.edit().putBoolean("app_m3_dynamic_color", value).apply()
+        }
+
     var isScoreNotificationEnabled: Boolean
         get() = prefs.getBoolean("score_notification_enabled", false)
         set(value) {
@@ -2423,11 +2442,13 @@ class ScoreRepository(context: Context) {
         cacheDurationDays: Int,
         biometricVerifyIntervalDays: Int,
         scoreNotificationEnabled: Boolean,
-        scanFrequencyHours: Int
+        scanFrequencyHours: Int,
+        uiTheme: AppUiTheme = this.uiTheme
     ) {
         this.liveScoreUseWeighted = useWeighted
         this.schoolDistributionDefaultDeptCode = deptCode.trim().ifEmpty { "0" }
         this.themeMode = themeMode
+        this.uiTheme = uiTheme
         this.cacheDurationDays = cacheDurationDays
         this.biometricVerifyIntervalDays = biometricVerifyIntervalDays
         this.scanFrequencyHours = scanFrequencyHours

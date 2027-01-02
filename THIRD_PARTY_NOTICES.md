@@ -22,7 +22,8 @@ This project includes or depends on the following open-source libraries, fonts, 
 | AndroidX Core KTX | `androidx.core:core-ktx` | Apache-2.0 |
 | AndroidX Activity Compose | `androidx.activity:activity-compose` | Apache-2.0 |
 | AndroidX Lifecycle (Runtime / Compose / ViewModel) | `androidx.lifecycle:*` | Apache-2.0 |
-| Jetpack Compose BOM, UI, Graphics, Material 3 | `androidx.compose.*` | Apache-2.0 |
+| Jetpack Compose BOM, UI, Graphics | `androidx.compose.*` | Apache-2.0 |
+| [Google Material 3 (Compose Material 3)](https://m3.material.io/) ([docs](https://developer.android.com/develop/ui/compose/designsystems/material3), [source](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/material3/)) | `androidx.compose.material3:material3` | Apache-2.0 |
 | Material Icons (Core & Extended) | `androidx.compose.material:material-icons-*` | Apache-2.0 |
 | [Miuix](https://github.com/compose-miuix-ui/miuix) (`miuix-ui`, `miuix-glass`, `miuix-blur`, `miuix-preference`, `miuix-squircle`, `miuix-icons-symbol`) | `top.yukonga.miuix.kmp:*` | Apache-2.0 |
 | AndroidX Security Crypto | `androidx.security:security-crypto` | Apache-2.0 |

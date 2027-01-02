@@ -147,6 +147,8 @@ data class MainUiState(
     val serverUrl: String = "https://tchs.mlife.org.tw",
     val schoolCode: String = "193302",
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val uiTheme: AppUiTheme = AppUiTheme.MIUIX_GLASS,
+    val m3DynamicColor: Boolean = true,
     val lastDataSyncTimestamp: Long = 0L,
     val lastBiometricVerifyTimestamp: Long = 0L,
     val cacheDurationDays: Int = 7,
@@ -413,6 +415,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             serverUrl = repository.baseUrl,
             schoolCode = repository.schoolCode,
             themeMode = repository.themeMode,
+            uiTheme = repository.uiTheme,
+            m3DynamicColor = repository.m3DynamicColor,
             lastDataSyncTimestamp = repository.lastDataSyncTimestamp,
             lastBiometricVerifyTimestamp = repository.lastBiometricVerifyTimestamp,
             cacheDurationDays = repository.cacheDurationDays,
@@ -1085,7 +1089,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         cacheDurationDays: Int,
         biometricVerifyIntervalDays: Int,
         scoreNotificationEnabled: Boolean,
-        scanFrequencyHours: Int
+        scanFrequencyHours: Int,
+        uiTheme: AppUiTheme = _uiState.value.uiTheme
     ) {
         val normalizedDept = deptCode.trim().ifEmpty { "0" }
         repository.applyInitialOnboardingConfig(
@@ -1095,7 +1100,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             cacheDurationDays = cacheDurationDays,
             biometricVerifyIntervalDays = biometricVerifyIntervalDays,
             scoreNotificationEnabled = scoreNotificationEnabled,
-            scanFrequencyHours = scanFrequencyHours
+            scanFrequencyHours = scanFrequencyHours,
+            uiTheme = uiTheme
         )
         repository.enforceBackgroundTrafficPolicy(getApplication())
         _uiState.update {
@@ -1104,6 +1110,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 liveScoreUseWeighted = useWeighted,
                 schoolDistribution = it.schoolDistribution.copy(defaultDeptCode = normalizedDept),
                 themeMode = themeMode,
+                uiTheme = uiTheme,
                 cacheDurationDays = cacheDurationDays,
                 biometricVerifyIntervalDays = biometricVerifyIntervalDays,
                 isScoreNotificationEnabled = scoreNotificationEnabled,
@@ -1117,7 +1124,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             category = SystemLogCategory.SCHOOL_SYNC,
             severity = SystemLogSeverity.SUCCESS,
             title = "已完成首次基本資料與初始設定",
-            detail = "段考加權：${if (useWeighted) "是" else "否"} · 類組：$deptLabel · 主題：${themeMode.title} · 同步期限：${if (cacheDurationDays == -1) "僅手動" else "${cacheDurationDays}天"} · 背景成績檢查：${if (scoreNotificationEnabled) "開啟（每${scanFrequencyHours}小時）" else "關閉"}"
+            detail = "段考加權：${if (useWeighted) "是" else "否"} · 類組：$deptLabel · 介面：${uiTheme.title} · 主題：${themeMode.title} · 同步期限：${if (cacheDurationDays == -1) "僅手動" else "${cacheDurationDays}天"} · 背景成績檢查：${if (scoreNotificationEnabled) "開啟（每${scanFrequencyHours}小時）" else "關閉"}"
         )
     }
 
@@ -1307,6 +1314,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setThemeMode(mode: AppThemeMode) {
         repository.themeMode = mode
         _uiState.update { it.copy(themeMode = mode) }
+    }
+
+    fun setUiTheme(theme: AppUiTheme) {
+        repository.uiTheme = theme
+        _uiState.update { it.copy(uiTheme = theme) }
+    }
+
+    fun setM3DynamicColor(enabled: Boolean) {
+        repository.m3DynamicColor = enabled
+        _uiState.update { it.copy(m3DynamicColor = enabled) }
     }
 
     fun setCacheDurationDays(days: Int) {

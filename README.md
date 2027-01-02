@@ -13,6 +13,7 @@
 - **查看校務紀錄**：同步成績、獎懲與缺曠等資料，方便集中查閱。
 - **接收提醒**：在背景檢查成績更新，並提醒即將開始的課程或行事曆事件。
 - **使用桌面小工具**：不必開啟 App，也能快速查看今日課表、待辦事項、近期成績或行事曆。
+- **切換介面主題**：保留原有的「Miuix 液體玻璃」主題，並新增獨立打造的「**Google Material 3**」介面（支援 Android 12+ Material You 動態色彩），可在「設定 → 外觀與主題」自由切換。
 
 ## 使用前請留意
 
@@ -53,7 +54,10 @@ cd CampusFlow-Public
 
 本專案依 **GNU General Public License v2.0 only（`GPL-2.0-only`）** 授權。簡單來說，你可以使用、修改及再散布本專案，但散布時須遵守 GPL v2 的條款。本專案不提供任何明示或默示的擔保。授權全文請見 [`LICENSE`](LICENSE)；本專案採用 v2 only 的聲明及來源致謝請見 [`NOTICE`](NOTICE)。
 
-校務系統 API 串接部分參考並以 Kotlin / OkHttp 改寫自 [tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)，其授權為 GPL v2。整體使用者介面、主題與液體玻璃（Liquid Glass）導航列／按鈕元件採用 [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（`top.yukonga.miuix.kmp`，Apache License 2.0）。第三方套件、字型與素材的授權資訊請見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+- 校務系統 API 串接部分參考並以 Kotlin / OkHttp 改寫自 [tobiichi3227/TNFSH-Scoreboard](https://github.com/tobiichi3227/TNFSH-Scoreboard)，其授權為 GPL v2。
+- 原始介面主題與液體玻璃（Liquid Glass）導航列／按鈕元件採用 [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix)（`top.yukonga.miuix.kmp`，Apache License 2.0）。
+- **Google Material 3** 獨立介面主題依據 Google 官方 [Material Design 3（Material You）](https://m3.material.io/) 設計規範，並使用 Google 發布之 [Jetpack Compose Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3)（`androidx.compose.material3:material3`，原始碼位於 [AndroidX](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/material3/)，Apache License 2.0）從頭建置，不依賴原有 Miuix 主題。
+- 第三方套件、字型與素材的授權資訊請見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 ## 貢獻與安全回報
 

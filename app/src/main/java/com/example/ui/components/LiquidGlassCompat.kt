@@ -5,20 +5,25 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppUiTheme
+import com.example.ui.theme.LocalAppUiTheme
 
 /**
  * Drop-in liquid glass replacement for Material 3 `Button`, preserving existing
  * `colors`, `enabled`, `contentPadding`, and `modifier` (including `testTag`s)
- * while rendering with Miuix liquid glass (`Modifier.glass`), capsule silhouette,
- * specular rim stroke, and spring press animation.
+ * while rendering with Miuix liquid glass (`Modifier.glass`) in the Miuix theme,
+ * or delegating directly to native Material 3 [Button] in the Google Material 3 theme.
  */
 @Composable
 fun GlassButton(
@@ -33,6 +38,22 @@ fun GlassButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) {
+    if (LocalAppUiTheme.current == AppUiTheme.MATERIAL_3) {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = shape,
+            colors = colors,
+            elevation = elevation ?: ButtonDefaults.buttonElevation(),
+            border = border,
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content
+        )
+        return
+    }
+
     val defaultPrimary = ButtonDefaults.buttonColors().containerColor
     val customContainer = if (colors.containerColor != defaultPrimary && colors.containerColor != Color.Unspecified) {
         colors.containerColor.copy(alpha = 0.86f)
@@ -61,6 +82,7 @@ fun GlassButton(
 
 /**
  * Drop-in liquid glass replacement for Material 3 `OutlinedButton`.
+ * Delegates directly to native Material 3 [OutlinedButton] in the Google Material 3 theme.
  */
 @Composable
 fun GlassOutlinedButton(
@@ -75,6 +97,22 @@ fun GlassOutlinedButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) {
+    if (LocalAppUiTheme.current == AppUiTheme.MATERIAL_3) {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = shape,
+            colors = colors,
+            elevation = elevation,
+            border = border ?: ButtonDefaults.outlinedButtonBorder(enabled),
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content
+        )
+        return
+    }
+
     val defaultContent = ButtonDefaults.outlinedButtonColors().contentColor
     val customContent = if (colors.contentColor != defaultContent && colors.contentColor != Color.Unspecified) {
         colors.contentColor
@@ -97,6 +135,7 @@ fun GlassOutlinedButton(
 
 /**
  * Drop-in liquid glass replacement for Material 3 `FilledTonalButton`.
+ * Delegates directly to native Material 3 [FilledTonalButton] in the Google Material 3 theme.
  */
 @Composable
 fun GlassTonalButton(
@@ -111,6 +150,22 @@ fun GlassTonalButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit
 ) {
+    if (LocalAppUiTheme.current == AppUiTheme.MATERIAL_3) {
+        FilledTonalButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = shape,
+            colors = colors,
+            elevation = elevation ?: ButtonDefaults.filledTonalButtonElevation(),
+            border = border,
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content
+        )
+        return
+    }
+
     val defaultContainer = ButtonDefaults.filledTonalButtonColors().containerColor
     val customContainer = if (colors.containerColor != defaultContainer && colors.containerColor != Color.Unspecified) {
         colors.containerColor.copy(alpha = 0.28f)
