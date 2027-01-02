@@ -245,7 +245,20 @@ fun MainApp(mainViewModel: MainViewModel) {
         !uiState.hasCompletedInitialOnboarding -> {
             InitialOnboardingScreen(
                 uiState = uiState,
+                onThemePreview = mainViewModel::setThemeMode,
                 onComplete = mainViewModel::completeInitialOnboarding
+            )
+        }
+        !uiState.hasCompletedInitialCalendarSetup -> {
+            InitialCalendarSubscriptionScreen(
+                uiState = uiState,
+                onLoadCatalog = mainViewModel::loadPresetCalendars,
+                onCheckForUpdate = {
+                    showGuestHelpAbout = true
+                    mainViewModel.checkForAppUpdateManual()
+                },
+                onConfirmSubscriptions = mainViewModel::completeInitialCalendarSetup,
+                onSkip = mainViewModel::skipInitialCalendarSetup
             )
         }
         else -> {
@@ -572,6 +585,32 @@ fun MainApp(mainViewModel: MainViewModel) {
             onSkipVersion = mainViewModel::skipAvailableUpdateVersion,
             onStartDownload = { onReady -> mainViewModel.startApkDownload(onReady) },
             onCancelDownload = mainViewModel::cancelApkDownload
+        )
+    }
+
+    // Safeguard prompt when GitHub main/calendars.json version is newer than supported
+    if (uiState.calendarCatalogUpdateRequired && uiState.hasCompletedInitialCalendarSetup && !showGuestHelpAbout && !uiState.isBiometricLockActive) {
+        AlertDialog(
+            onDismissRequest = mainViewModel::dismissCalendarCatalogUpdateWarning,
+            title = { Text("建議更新應用程式") },
+            text = {
+                Text("偵測到 GitHub 上的預設行事曆清單（calendars.json）已更新至新版本（v${uiState.remoteCalendarCatalogVersion}），目前 App 僅支援至 v${com.example.util.PresetCalendarManager.SUPPORTED_SCHEMA_VERSION}。\n請更新學伴 CampusFlow 以確保行事曆同步與格式解析正常。")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        mainViewModel.dismissCalendarCatalogUpdateWarning()
+                        mainViewModel.checkForAppUpdateManual()
+                    }
+                ) {
+                    Text("立即檢查更新")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = mainViewModel::dismissCalendarCatalogUpdateWarning) {
+                    Text("稍後再說")
+                }
+            }
         )
     }
 }

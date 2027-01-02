@@ -219,7 +219,13 @@ data class MainUiState(
 
     // V1.1.0: First-Launch Disclaimer & Initial Onboarding
     val hasAcceptedDisclaimer: Boolean = false,
-    val hasCompletedInitialOnboarding: Boolean = false
+    val hasCompletedInitialOnboarding: Boolean = false,
+    val hasCompletedInitialCalendarSetup: Boolean = false,
+    val presetCalendars: List<com.example.util.PresetCalendarEntry> = emptyList(),
+    val isLoadingPresetCalendars: Boolean = false,
+    val presetCalendarError: String? = null,
+    val calendarCatalogUpdateRequired: Boolean = false,
+    val remoteCalendarCatalogVersion: Int = com.example.util.PresetCalendarManager.SUPPORTED_SCHEMA_VERSION
 )
 
 data class ExamReportExportUiState(
@@ -488,7 +494,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             },
             hasAcceptedDisclaimer = repository.hasAcceptedDisclaimer,
-            hasCompletedInitialOnboarding = repository.hasCompletedInitialOnboarding
+            hasCompletedInitialOnboarding = repository.hasCompletedInitialOnboarding,
+            hasCompletedInitialCalendarSetup = repository.hasCompletedInitialCalendarSetup,
+            calendarCatalogUpdateRequired = repository.isCalendarCatalogUpdateRequired,
+            remoteCalendarCatalogVersion = repository.remoteCalendarCatalogVersion
         )
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -1083,9 +1092,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         deptCode: String,
         themeMode: AppThemeMode,
         cacheDurationDays: Int,
-        biometricVerifyIntervalDays: Int,
-        scoreNotificationEnabled: Boolean,
-        scanFrequencyHours: Int
+        biometricVerifyIntervalDays: Int
     ) {
         val normalizedDept = deptCode.trim().ifEmpty { "0" }
         repository.applyInitialOnboardingConfig(
@@ -1093,9 +1100,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             deptCode = normalizedDept,
             themeMode = themeMode,
             cacheDurationDays = cacheDurationDays,
-            biometricVerifyIntervalDays = biometricVerifyIntervalDays,
-            scoreNotificationEnabled = scoreNotificationEnabled,
-            scanFrequencyHours = scanFrequencyHours
+            biometricVerifyIntervalDays = biometricVerifyIntervalDays
         )
         repository.enforceBackgroundTrafficPolicy(getApplication())
         _uiState.update {
@@ -1106,10 +1111,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 themeMode = themeMode,
                 cacheDurationDays = cacheDurationDays,
                 biometricVerifyIntervalDays = biometricVerifyIntervalDays,
-                isScoreNotificationEnabled = scoreNotificationEnabled,
-                scanFrequencyHours = scanFrequencyHours,
-                monitoringWindowStatus = repository.isCurrentlyInExamMonitoringWindow().second,
-                syncStatusMessage = "已完成初始設定，隨時可至「設定」頁面調整"
+                isScoreNotificationEnabled = false,
+                monitoringWindowStatus = repository.isCurrentlyInExamMonitoringWindow().second
             )
         }
         val deptLabel = com.example.data.model.ExamSchoolDistributionSnapshot.resolveDeptLabel(normalizedDept)
@@ -1117,8 +1120,76 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             category = SystemLogCategory.SCHOOL_SYNC,
             severity = SystemLogSeverity.SUCCESS,
             title = "已完成首次基本資料與初始設定",
-            detail = "段考加權：${if (useWeighted) "是" else "否"} · 類組：$deptLabel · 主題：${themeMode.title} · 同步期限：${if (cacheDurationDays == -1) "僅手動" else "${cacheDurationDays}天"} · 背景成績檢查：${if (scoreNotificationEnabled) "開啟（每${scanFrequencyHours}小時）" else "關閉"}"
+            detail = "段考加權：${if (useWeighted) "是" else "否"} · 類組：$deptLabel · 主題：${themeMode.title} · 同步期限：${if (cacheDurationDays == -1) "僅手動" else "${cacheDurationDays}天"} · 背景成績檢查：預設關閉"
         )
+    }
+
+    fun loadPresetCalendars() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingPresetCalendars = true, presetCalendarError = null) }
+            when (val res = NetworkTrafficGuard.withOrigin(TrafficOrigin.USER_FOREGROUND) {
+                com.example.util.PresetCalendarManager.fetchCatalogFromGitHub()
+            }) {
+                is com.example.util.PresetCalendarFetchResult.Success -> {
+                    val catalog = res.catalog
+                    repository.remoteCalendarCatalogVersion = catalog.version
+                    _uiState.update {
+                        it.copy(
+                            isLoadingPresetCalendars = false,
+                            presetCalendars = catalog.calendars.filter { entry -> entry.enabled },
+                            presetCalendarError = null,
+                            remoteCalendarCatalogVersion = catalog.version,
+                            calendarCatalogUpdateRequired = catalog.requiresAppUpdate
+                        )
+                    }
+                }
+                is com.example.util.PresetCalendarFetchResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingPresetCalendars = false,
+                            presetCalendarError = res.message
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun completeInitialCalendarSetup(selectedEntries: List<com.example.util.PresetCalendarEntry>) {
+        repository.hasCompletedInitialCalendarSetup = true
+        if (selectedEntries.isEmpty()) {
+            _uiState.update {
+                it.copy(
+                    hasCompletedInitialCalendarSetup = true,
+                    syncStatusMessage = "已完成初始設定，之後可隨時至「行事曆」訂閱"
+                )
+            }
+            return
+        }
+        val updatedSubs = repository.subscribePresetCalendars(selectedEntries)
+        _uiState.update {
+            it.copy(
+                hasCompletedInitialCalendarSetup = true,
+                icalSubscriptions = updatedSubs,
+                icalUrl = repository.icalSubscriptionUrl,
+                syncStatusMessage = "已訂閱 ${selectedEntries.size} 個行事曆，正在背景同步..."
+            )
+        }
+        syncAllICalSubscriptions()
+    }
+
+    fun skipInitialCalendarSetup() {
+        repository.hasCompletedInitialCalendarSetup = true
+        _uiState.update {
+            it.copy(
+                hasCompletedInitialCalendarSetup = true,
+                syncStatusMessage = "已完成初始設定，隨時可至「行事曆」訂閱學校行事曆"
+            )
+        }
+    }
+
+    fun dismissCalendarCatalogUpdateWarning() {
+        _uiState.update { it.copy(calendarCatalogUpdateRequired = false) }
     }
 
     fun selectTab(tab: AppTab) {

@@ -24,7 +24,6 @@ import com.example.data.model.AppThemeMode
 import com.example.ui.theme.CampusPurple
 import com.example.ui.theme.ScorePassGreen
 import com.example.ui.theme.TcfshBlueAccent
-import com.example.ui.theme.TcfshGoldAccent
 import com.example.ui.theme.TcfshNavyPrimary
 import com.example.ui.viewmodel.MainUiState
 import com.example.util.ExamDeptOption
@@ -33,20 +32,21 @@ import com.example.util.ExamDeptOption
  * Post-login initial setup wizard that collects essential preferences:
  * 1. Whether exam scores are credit-weighted (段考是否有加權)
  * 2. Department / class group (類組組別)
- * 3. Theme mode, cache sync interval, biometric lock frequency, and optional background score monitoring.
+ * 3. Theme mode (with immediate live preview), cache sync interval, and biometric lock frequency.
+ *
+ * Background score checking is intentionally excluded here and defaults to OFF.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun InitialOnboardingScreen(
     uiState: MainUiState,
+    onThemePreview: (AppThemeMode) -> Unit,
     onComplete: (
         useWeighted: Boolean,
         deptCode: String,
         themeMode: AppThemeMode,
         cacheDurationDays: Int,
-        biometricVerifyIntervalDays: Int,
-        scoreNotificationEnabled: Boolean,
-        scanFrequencyHours: Int
+        biometricVerifyIntervalDays: Int
     ) -> Unit
 ) {
     var useWeighted by remember { mutableStateOf(uiState.liveScoreUseWeighted) }
@@ -54,8 +54,6 @@ fun InitialOnboardingScreen(
     var selectedTheme by remember { mutableStateOf(uiState.themeMode) }
     var selectedCacheDays by remember { mutableStateOf(uiState.cacheDurationDays) }
     var selectedBiometricDays by remember { mutableStateOf(uiState.biometricVerifyIntervalDays) }
-    var scoreNotifEnabled by remember { mutableStateOf(uiState.isScoreNotificationEnabled) }
-    var scanFreqHours by remember { mutableStateOf(uiState.scanFrequencyHours.coerceIn(4, 24)) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -108,13 +106,13 @@ fun InitialOnboardingScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "登入成功！完成最後一步",
+                            text = "登入成功！步驟 1 / 2",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "請確認以下基本資訊，我們將為您套用初始設定。之後隨時都能在「設定」頁面修改。",
+                            text = "請確認以下基本資訊，我們將為您套用初始設定。下一步將協助您訂閱學校行事曆。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             lineHeight = 18.sp
@@ -187,12 +185,12 @@ fun InitialOnboardingScreen(
                 }
             }
 
-            // 3. 外觀主題
+            // 3. 外觀主題 (immediate live preview)
             OnboardingSectionCard(
                 icon = Icons.Default.Palette,
                 iconTint = CampusPurple,
                 title = "3. 外觀主題",
-                subtitle = "選擇您偏好的顯示模式，立即生效。",
+                subtitle = "選擇後立即預覽並套用顯示模式。",
                 required = false
             ) {
                 Row(
@@ -203,7 +201,10 @@ fun InitialOnboardingScreen(
                         val isSelected = selectedTheme == mode
                         FilterChip(
                             selected = isSelected,
-                            onClick = { selectedTheme = mode },
+                            onClick = {
+                                selectedTheme = mode
+                                onThemePreview(mode)
+                            },
                             label = {
                                 Text(
                                     text = mode.title,
@@ -295,62 +296,6 @@ fun InitialOnboardingScreen(
                 }
             }
 
-            // 6. 背景成績通知與檢查頻率
-            OnboardingSectionCard(
-                icon = Icons.Default.NotificationsActive,
-                iconTint = TcfshGoldAccent,
-                title = "6. 背景自動檢查新成績",
-                subtitle = "預設關閉。開啟後會在背景定期檢查最新段考成績並發送通知。",
-                required = false
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = if (scoreNotifEnabled) "已開啟背景檢查" else "關閉（僅手動查詢）",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Switch(
-                        checked = scoreNotifEnabled,
-                        onCheckedChange = { scoreNotifEnabled = it },
-                        modifier = Modifier.testTag("onboarding_score_notif_switch")
-                    )
-                }
-
-                if (scoreNotifEnabled) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = "背景檢查頻率",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(4, 6, 12, 24).forEach { hours ->
-                            val isSelected = scanFreqHours == hours
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { scanFreqHours = hours },
-                                label = {
-                                    Text(
-                                        text = "${hours}小時",
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                    )
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.height(4.dp))
 
             Button(
@@ -360,9 +305,7 @@ fun InitialOnboardingScreen(
                         selectedDeptCode,
                         selectedTheme,
                         selectedCacheDays,
-                        selectedBiometricDays,
-                        scoreNotifEnabled,
-                        scanFreqHours
+                        selectedBiometricDays
                     )
                 },
                 modifier = Modifier
@@ -375,9 +318,9 @@ fun InitialOnboardingScreen(
                     contentColor = Color.White
                 )
             ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("完成設定並開始使用", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("下一步：選擇訂閱行事曆", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -2125,10 +2125,25 @@ class ScoreRepository(context: Context) {
     }
 
     /**
-     * Syncs all currently enabled iCal subscriptions with partial-success resilience:
-     * if one feed fails, its previously cached events are preserved while others update.
+     * Syncs the preset calendar registry from GitHub `main/calendars.json` (updating any
+     * matching subscribed calendars' URL/name and recording schema version updates) and then
+     * syncs all currently enabled iCal subscriptions with partial-success resilience.
      */
     suspend fun syncAllEnabledICalSubscriptions(): ICalMultiSyncSummary = withContext(Dispatchers.IO) {
+        // 1. Refresh preset catalog from GitHub main branch to detect URL changes or schema updates
+        when (val catalogRes = com.example.util.PresetCalendarManager.fetchCatalogFromGitHub()) {
+            is com.example.util.PresetCalendarFetchResult.Success -> {
+                val catalog = catalogRes.catalog
+                remoteCalendarCatalogVersion = catalog.version
+                if (!catalog.requiresAppUpdate) {
+                    applyCatalogUpdatesToExistingSubscriptions(catalog.calendars)
+                }
+            }
+            is com.example.util.PresetCalendarFetchResult.Error -> {
+                // Keep existing subscriptions if GitHub is temporarily unreachable
+            }
+        }
+
         val current = getICalSubscriptions().toMutableList()
         var enabledCount = 0
         var successCount = 0
@@ -2172,6 +2187,56 @@ class ScoreRepository(context: Context) {
             failedNames = failedNames,
             activeEvents = merged
         )
+    }
+
+    fun applyCatalogUpdatesToExistingSubscriptions(entries: List<com.example.util.PresetCalendarEntry>) {
+        val current = getICalSubscriptions().toMutableList()
+        if (current.isEmpty() || entries.isEmpty()) return
+        val byId = entries.associateBy { it.id }
+        var changed = false
+        for (i in current.indices) {
+            val sub = current[i]
+            val preset = byId[sub.id] ?: continue
+            val newName = preset.name.trim().ifBlank { sub.name }
+            val newUrl = preset.icsUrl.trim().ifBlank { sub.url }
+            if (sub.name != newName || !sub.url.equals(newUrl, ignoreCase = true)) {
+                current[i] = sub.copy(name = newName, url = newUrl)
+                changed = true
+            }
+        }
+        if (changed) {
+            saveICalSubscriptions(current)
+        }
+    }
+
+    fun subscribePresetCalendars(entries: List<com.example.util.PresetCalendarEntry>): List<ICalSubscription> {
+        val current = getICalSubscriptions().toMutableList()
+        entries.forEach { preset ->
+            val existingIdx = current.indexOfFirst {
+                it.id == preset.id || it.url.equals(preset.icsUrl.trim(), ignoreCase = true)
+            }
+            val color = ICalSubscription.COLOR_PALETTE[current.size.coerceAtLeast(0) % ICalSubscription.COLOR_PALETTE.size].second
+            val sub = ICalSubscription(
+                id = preset.id,
+                name = preset.name.trim().ifBlank { preset.school.ifBlank { "學校行事曆" } },
+                url = preset.icsUrl.trim(),
+                colorHex = if (existingIdx >= 0) current[existingIdx].colorHex else color,
+                isEnabled = true
+            )
+            if (existingIdx >= 0) {
+                current[existingIdx] = current[existingIdx].copy(
+                    id = sub.id,
+                    name = sub.name,
+                    url = sub.url,
+                    isEnabled = true
+                )
+            } else {
+                current.add(sub)
+            }
+        }
+        saveICalSubscriptions(current)
+        rebuildMergedActiveEvents(current)
+        return current
     }
 
     suspend fun fetchICalFromUrl(rawUrl: String): Result<List<CalendarEvent>> = withContext(Dispatchers.IO) {
@@ -2416,22 +2481,30 @@ class ScoreRepository(context: Context) {
         get() = prefs.getBoolean("has_completed_initial_onboarding", false)
         set(value) { prefs.edit().putBoolean("has_completed_initial_onboarding", value).apply() }
 
+    var hasCompletedInitialCalendarSetup: Boolean
+        get() = prefs.getBoolean("has_completed_initial_calendar_setup", false)
+        set(value) { prefs.edit().putBoolean("has_completed_initial_calendar_setup", value).apply() }
+
+    var remoteCalendarCatalogVersion: Int
+        get() = prefs.getInt("remote_calendar_catalog_version", com.example.util.PresetCalendarManager.SUPPORTED_SCHEMA_VERSION)
+        set(value) { prefs.edit().putInt("remote_calendar_catalog_version", value).apply() }
+
+    val isCalendarCatalogUpdateRequired: Boolean
+        get() = remoteCalendarCatalogVersion > com.example.util.PresetCalendarManager.SUPPORTED_SCHEMA_VERSION
+
     fun applyInitialOnboardingConfig(
         useWeighted: Boolean,
         deptCode: String,
         themeMode: AppThemeMode,
         cacheDurationDays: Int,
-        biometricVerifyIntervalDays: Int,
-        scoreNotificationEnabled: Boolean,
-        scanFrequencyHours: Int
+        biometricVerifyIntervalDays: Int
     ) {
         this.liveScoreUseWeighted = useWeighted
         this.schoolDistributionDefaultDeptCode = deptCode.trim().ifEmpty { "0" }
         this.themeMode = themeMode
         this.cacheDurationDays = cacheDurationDays
         this.biometricVerifyIntervalDays = biometricVerifyIntervalDays
-        this.scanFrequencyHours = scanFrequencyHours
-        this.isScoreNotificationEnabled = scoreNotificationEnabled
+        this.isScoreNotificationEnabled = false
         this.hasCompletedInitialOnboarding = true
     }
 

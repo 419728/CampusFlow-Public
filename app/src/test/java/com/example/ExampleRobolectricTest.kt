@@ -465,7 +465,7 @@ class ExampleRobolectricTest {
     @Test
     fun `test app version progression and BuildConfig sync`() {
         assertEquals("1.1.0", BuildConfig.VERSION_NAME)
-        assertEquals(4, BuildConfig.VERSION_CODE)
+        assertEquals(5, BuildConfig.VERSION_CODE)
     }
 
     @Test
@@ -2997,9 +2997,9 @@ class ExampleRobolectricTest {
             .putBoolean("subject_rank_beta_enabled", false)
             .commit()
 
-        // CampusFlow-Public version bumped to V1.1.0 (Build 4); semver comparison remains intact
+        // CampusFlow-Public keeps V1.1.0 and increments versionCode to Build 5
         assertEquals("1.1.0", BuildConfig.VERSION_NAME)
-        assertEquals(4, BuildConfig.VERSION_CODE)
+        assertEquals(5, BuildConfig.VERSION_CODE)
         assertTrue(com.example.util.AppUpdateManager.isNewerVersion("4.2.0", "4.1.8"))
 
         val repo = ScoreRepository(context)
@@ -3084,6 +3084,7 @@ class ExampleRobolectricTest {
 
         assertFalse(repository.hasAcceptedDisclaimer)
         assertFalse(repository.hasCompletedInitialOnboarding)
+        assertFalse(repository.hasCompletedInitialCalendarSetup)
 
         repository.hasAcceptedDisclaimer = true
         assertTrue(repository.hasAcceptedDisclaimer)
@@ -3093,9 +3094,7 @@ class ExampleRobolectricTest {
             deptCode = "2",
             themeMode = AppThemeMode.DARK,
             cacheDurationDays = 14,
-            biometricVerifyIntervalDays = 3,
-            scoreNotificationEnabled = true,
-            scanFrequencyHours = 6
+            biometricVerifyIntervalDays = 3
         )
 
         assertTrue(repository.hasCompletedInitialOnboarding)
@@ -3104,7 +3103,48 @@ class ExampleRobolectricTest {
         assertEquals(AppThemeMode.DARK, repository.themeMode)
         assertEquals(14, repository.cacheDurationDays)
         assertEquals(3, repository.biometricVerifyIntervalDays)
-        assertTrue(repository.isScoreNotificationEnabled)
-        assertEquals(6, repository.scanFrequencyHours)
+        assertFalse(repository.isScoreNotificationEnabled)
+
+        repository.hasCompletedInitialCalendarSetup = true
+        assertTrue(repository.hasCompletedInitialCalendarSetup)
+    }
+
+    @Test
+    fun `test PresetCalendarManager parses calendars json and detects schema updates`() {
+        val jsonV1 = """
+            {
+              "version": 1,
+              "updated_at": "2027-01-01T17:55:00Z",
+              "calendars": [
+                {
+                  "id": "tcfsh-115-1",
+                  "name": "臺中一中115-1",
+                  "school": "臺中一中",
+                  "term": "115-1",
+                  "ics_url": "https://example.com/tcfsh.ics",
+                  "enabled": true
+                },
+                {
+                  "id": "xinshe-shs",
+                  "name": "新社高中",
+                  "school": "新社高中",
+                  "term": null,
+                  "ics_url": "https://example.com/xinshe.ics",
+                  "enabled": true
+                }
+              ]
+            }
+        """.trimIndent()
+        val parsed = com.example.util.PresetCalendarManager.parseCatalogJson(jsonV1)
+        org.junit.Assert.assertNotNull(parsed)
+        assertEquals(1, parsed!!.version)
+        assertFalse(parsed.requiresAppUpdate)
+        assertEquals(2, parsed.calendars.size)
+        assertNull(parsed.calendars[1].term)
+
+        val jsonV2 = """{"version": 2, "updated_at": "2027-02-01T00:00:00Z", "calendars": []}"""
+        val parsedV2 = com.example.util.PresetCalendarManager.parseCatalogJson(jsonV2)
+        org.junit.Assert.assertNotNull(parsedV2)
+        assertTrue(parsedV2!!.requiresAppUpdate)
     }
 }
