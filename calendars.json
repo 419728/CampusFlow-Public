@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "updated_at": "2027-01-01T17:55:00Z",
+  "calendars": [
+    {
+      "id": "tcfsh-115-1",
+      "name": "臺中一中115-1",
+      "school": "臺中一中",
+      "term": "115-1",
+      "ics_url": "https://calendar.google.com/calendar/ical/c_2309a8c4e9eb369ee0235a8aa5e7e300d82a5e8e08980d8f38ecac0dc81011e2%40group.calendar.google.com/public/basic.ics",
+      "enabled": true
+    },
+    {
+      "id": "tcgs-115-1",
+      "name": "臺中女中115-1",
+      "school": "臺中女中",
+      "term": "115-1",
+      "ics_url": "https://calendar.google.com/calendar/ical/c_a84d7855c8932d56ca95e32d8e358c5c57e7135dbc80b62e27cee8657d4f6f3f%40group.calendar.google.com/public/basic.ics",
+      "enabled": true
+    },
+    {
+      "id": "tcssh-115-1",
+      "name": "臺中二中115-1",
+      "school": "臺中二中",
+      "term": "115-1",
+      "ics_url": "https://calendar.google.com/calendar/ical/c_ea811838ec3d19c043391ee2f8d2e0bbaa71c988a658648fb64cf6f656a2feb1%40group.calendar.google.com/public/basic.ics",
+      "enabled": true
+    },
+    {
+      "id": "xinshe-shs",
+      "name": "新社高中",
+      "school": "新社高中",
+      "term": null,
+      "ics_url": "https://calendar.google.com/calendar/ical/xinshe2015@sshs.tc.edu.tw/public/basic.ics",
+      "enabled": true
+    }
+  ]
+}
